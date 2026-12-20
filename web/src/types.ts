@@ -60,7 +60,7 @@ export interface Shortlist {
 }
 export interface Option {
   id: string; name: string; source: "creator" | "system"; terms: Terms; stated: Terms; changed: string[];
-  added_cost_cents: number | null; feasible: boolean; violations: string[]; unknowns: string[];
+  added_cost_cents: number | null; feasible: boolean; violations: string[]; unknowns: string[]; notes?: string[];
   headroom_cents: number | null; summary: string; evidence: Span[];
 }
 export interface Suggestion { text: string; who_decides: "brand" | "creator" | "manager"; terms: Terms | null; }

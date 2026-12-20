@@ -34,6 +34,7 @@ class Option(BaseModel):
     feasible: bool
     violations: list[str] = Field(default_factory=list)
     unknowns: list[str] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)  # terms we adjusted to a known limit, said plainly
     headroom_cents: Optional[int] = None            # private: ceiling minus fee
     summary: str = ""
     evidence: list[Span] = Field(default_factory=list)
@@ -132,12 +133,21 @@ def solve(offer: Terms, limits: BrandLimits, reading: Reading, creator: CreatorL
 
     options: list[Option] = []
     for i, (terms, stated, ev) in enumerate(creator_options(reading, offer)):
+        notes = []
+        # Our offer may ask for more exclusivity than the creator allows. If the creator didn't name a number
+        # and their limit still meets the brand's minimum, offer their limit instead of failing the option.
+        cap = creator.max_exclusivity_days
+        if (cap is not None and terms.exclusivity_days is not None and terms.exclusivity_days > cap
+                and stated.exclusivity_days is None and cap >= (limits.min_exclusivity_days or 0)):
+            notes.append(f"Exclusivity lowered from {terms.exclusivity_days} to {cap} days: {creator_name}'s limit, "
+                         f"still within the brand's {limits.min_exclusivity_days or 0}-day minimum.")
+            terms = terms.model_copy(update={"exclusivity_days": cap})
         violations, unknowns = check_terms(terms, limits, creator, fmt)
         options.append(Option(
             id=f"pkg_{chr(97 + i)}", name=f"Option {chr(65 + i)}", source="creator", terms=terms, stated=stated,
             changed=terms.changed_from(offer),
             added_cost_cents=(terms.fee_cents - offer.fee_cents) if terms.fee_cents is not None and offer.fee_cents is not None else None,
-            feasible=not violations, violations=violations, unknowns=unknowns,
+            feasible=not violations, violations=violations, unknowns=unknowns, notes=notes,
             headroom_cents=(limits.ceiling_cents - terms.fee_cents) if limits.ceiling_cents is not None and terms.fee_cents is not None else None,
             summary=_summary(terms, offer, limits, fmt), evidence=ev))
 

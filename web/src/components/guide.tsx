@@ -63,19 +63,19 @@ export function NextStep() {
   if (d.status === "confirmed") return <Banner kind="done" lead="Done ✓">Deal agreed with {first} on offer v{d.confirmed_version}.</Banner>;
   if (d.status === "declined") {
     return <Banner kind="todo" lead="Next">{first} said no. Fill the spot from the options below.
-      {s.screen !== "reply" && btn("Go to replies", () => go("reply"))}</Banner>;
+      {s.screen !== "reply" && btn(`Open ${first}`, () => go("reply"))}</Banner>;
   }
   if (!r && !s.inbox.some((m) => m.creator_id === cid)) return <Banner kind="todo" lead="Next">Waiting for {first} to reply. Open another creator from the shortlist.</Banner>;
   if (!r) {
     return s.screen === "reply"
       ? <Banner kind="todo" lead="Next">Click <strong>Read reply</strong> on {first}’s message.</Banner>
-      : <Banner kind="todo" lead="Next">{first} replied to your offer. Read the reply.{" "}{btn("Go to replies", () => go("reply"))}</Banner>;
+      : <Banner kind="todo" lead="Next">{first} replied to your offer. Read the reply.{" "}{btn(`Open ${first}`, () => go("reply"))}</Banner>;
   }
   if (creatorStatus(s, cid)[0] === "New reply") {
     const last = [...s.inbox].reverse().find((m) => m.creator_id === cid);
     const old = last && cur && last.offer_version < cur.version;
     return <Banner kind="todo" lead="Next">{first} sent another reply{old ? `, written to offer v${last!.offer_version}` : ""}. Read it before you count anything.
-      {s.screen !== "reply" && btn("Go to replies", () => go("reply"))}</Banner>;
+      {s.screen !== "reply" && btn(`Open ${first}`, () => go("reply"))}</Banner>;
   }
   if (r.label === "Counteroffer") {
     const sent = d.status === "awaiting_creator" && d.versions.length > 1;
@@ -87,11 +87,11 @@ export function NextStep() {
       return <Banner kind="todo" lead="Next">The brand has to approve the budget raise.
         {btn("View as Halden Athletic", () => patch({ role: "brand" }))}</Banner>;
     }
-    if (s.screen !== "yes") return <Banner kind="todo" lead="Next">{first} countered. Find a deal both sides accept.{s.screen !== "reply" && btn("Negotiate", () => go("yes"))}</Banner>;
+    if (s.screen !== "reply" && s.screen !== "yes") return <Banner kind="todo" lead="Next">{first} countered. Find a deal both sides accept.{btn(`Open ${first}`, () => go("reply"))}</Banner>;
     if (s.chosen[cid]) return <Banner kind="todo" lead="Next">Check the message, then send the new offer to {first}.</Banner>;
-    return <Banner kind="todo" lead="Next">Choose an offer to send (the best fit is marked), or try “What if…?” to change the brand’s limits.</Banner>;
+    return <Banner kind="todo" lead="Next">{first} countered. Choose an offer to send (the best fit is marked), or change the brand’s limits.</Banner>;
   }
-  const toReply = s.screen !== "reply" ? btn("Go to replies", () => go("reply")) : null;
+  const toReply = s.screen !== "reply" && s.screen !== "yes" ? btn(`Open ${first}`, () => go("reply")) : null;
   if (r.label === "Yes" && r.stale && s.drafts[cid]?.sent) {
     return <Banner kind="todo" lead="Next">You asked {first} to confirm v{cur?.version}. See it from {first}’s side.
       {btn(`View as ${first}`, () => patch({ role: "creator", me: cid }))}</Banner>;

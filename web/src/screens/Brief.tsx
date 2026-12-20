@@ -58,30 +58,6 @@ export function BriefEditor({ brief, onChange, audience }: { brief: Brief; onCha
   );
 }
 
-function PasteBrief({ brief }: { brief: Brief }) {
-  const { run, updateBrief, patch } = useApp();
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState("$3,000 for three Instagram Reels, organic use only, 90 days of exclusivity and delivery by January 15. The brand allows up to $3,600, at least two Reels and a minimum of 30 days of exclusivity.");
-  const [unknown, setUnknown] = useState<string[] | null>(null);
-  if (!open) return <button className="link m" onClick={() => setOpen(true)}>Paste a brief</button>;
-  return (
-    <div className="paste">
-      <Field label="Brief text"><textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} /></Field>
-      <div className="row">
-        <Btn kind="k" onClick={() => run("Extracting terms", async () => {
-          const p = await api.parseBrief(text, brief.format);
-          const nb = { ...brief, offer: p.offer, limits: p.limits };
-          updateBrief(nb);
-          patch({ limits: limitsOf(nb) });
-          setUnknown(p.unknown);
-        })}>Fill in terms</Btn>
-        <button className="link m" onClick={() => setOpen(false)}>Close</button>
-      </div>
-      {unknown && <p className="hint">{unknown.length ? `Marked unknown: ${unknown.join(", ").replaceAll("_", " ")}. Correct them above before matching.` : "All terms found. Check them above."}</p>}
-    </div>
-  );
-}
-
 export function BriefScreen() {
   const { s, brief, creator, run, updateBrief, patch, go, sendOffers, readAll, nudge, markNoReply } = useApp();
   const [sl, setSl] = useState<Shortlist | null>(null);
@@ -116,8 +92,16 @@ export function BriefScreen() {
         </dl>
         <p className="m label-s">Content must</p>
         <ul className="reqs">{brief.creative_requirements.map((r) => <li key={r}>{r}</li>)}</ul>
-        <BriefEditor brief={brief} audience="manager" onChange={(b) => { updateBrief(b); patch({ limits: limitsOf(b) }); }} />
-        <PasteBrief brief={brief} />
+        <div className="offer-sum">
+          <p className="m label-s">Offer to creators</p>
+          <p>{money(brief.offer.fee_cents)} · {brief.offer.deliverables ?? "?"} {brief.format}s · {brief.offer.usage === "paid" ? "paid usage" : "organic only"} · {brief.offer.exclusivity_days ?? "?"} days exclusivity · due {date(brief.offer.deadline)}</p>
+          <p className="m label-s">Brand’s limits · private</p>
+          <p>Max <Private who="Brand only" quiet>{money(brief.limits.ceiling_cents)}</Private> per creator · at least {brief.limits.min_deliverables ?? "?"} {brief.format}s · at least {brief.limits.min_exclusivity_days ?? "?"} days exclusivity</p>
+        </div>
+        <details className="edit-brief">
+          <summary className="m">Edit the offer or limits</summary>
+          <BriefEditor brief={brief} audience="manager" onChange={(b) => { updateBrief(b); patch({ limits: limitsOf(b) }); }} />
+        </details>
       </section>
 
       <section className="col wide">

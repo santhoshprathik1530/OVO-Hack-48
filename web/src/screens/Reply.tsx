@@ -7,6 +7,7 @@ import { Arrow, Btn, Head, Highlight, Kicker, LABEL, LabelTag, SourceTag, TrustT
 import { DealDone } from "../components/guide";
 import { creatorStatus } from "../components/status";
 import { FillSpot } from "../components/campaign";
+import { Offers } from "./FindMyYes";
 
 function replyCell(r: Reading, key: keyof Terms, format: string): string {
   if (r.label === "Yes") return "Accepted as offered";
@@ -59,21 +60,23 @@ export function ReplyScreen() {
   const [typed, setTyped] = useState("");
   const [failed, setFailed] = useState<{ text: string; version: number; msg: string } | null>(null);
   const [fixing, setFixing] = useState<Label | null>(null);
+  const [how, setHow] = useState(false);
   if (!brief || !s.kit) return null;
   const cid = s.creatorId;
   const c = creator(cid)!;
+  const first = c.name.split(" ")[0];
   const cur = current(cid);
   const deal = s.deals[cid];
   const saved = s.readings[cid];
   const draft: Draft | undefined = s.drafts[cid];
   const inbox = s.inbox.filter((m) => m.creator_id === cid);
-  const samples = s.kit.threads.filter((t) => t.creator_id === cid && t.brief_id === brief.id).flatMap((t) => t.replies)
-    .filter((r) => !inbox.some((m) => m.id === r.id));
+  const heard = s.heard?.[cid] ?? [];
+  const unread = inbox.filter((m) => !heard.includes(m.text));
   if (!deal) {
     return (
       <div className="screen reply">
         <section className="col wide empty">
-          <Kicker>Replies</Kicker>
+          <Kicker>Reply & negotiate</Kicker>
           <Head sub="Send the offer from the shortlist first. Replies show up here.">No replies yet.</Head>
           <Btn kind="k" onClick={() => go("brief")}>Go to shortlist <Arrow /></Btn>
         </section>
@@ -85,9 +88,11 @@ export function ReplyScreen() {
     if (!cur) return;
     setFailed(null);
     setFixing(null);
-    await run(`Reading ${c.name.split(" ")[0]}’s reply`, async () => {
+    setHow(false);
+    await run(`Reading ${first}’s reply`, async () => {
       try {
         await readReply(cid, text, version);
+        setTyped("");
       } catch (e) {
         if (e instanceof ApiError && (e.review || e.retry)) setFailed({ text, version, msg: e.message });
         else throw e;
@@ -97,62 +102,31 @@ export function ReplyScreen() {
 
   const r = saved?.reading;
   const threads = s.contacted.map((id) => creator(id)!).filter(Boolean);
+  const confirmed = deal.deal.status === "confirmed";
+  const changes = r ? TERM_ROWS.map((row) => ({ row, said: replyCell(r, row.key, brief.format), offered: termValue(cur?.terms, row.key, brief.format) }))
+    .filter((x) => !["Not mentioned", "Accepted as offered", "Declined"].includes(x.said) && x.said !== x.offered) : [];
+  const ABOUT_KEY: Record<string, keyof Terms> = { usage: "usage", deadline: "deadline", fee: "fee_cents", exclusivity: "exclusivity_days", deliverables: "deliverables" };
 
   return (
     <div className="screen reply">
       <section className="col">
-        <Kicker>Replies</Kicker>
-        <label className="field pick">
-          <span className="m">Creator</span>
-          <select value={cid} onChange={(e) => patch({ creatorId: e.target.value })} aria-label="Creator">
+        <div className="who-row">
+          <Kicker>Reply</Kicker>
+          <select value={cid} onChange={(e) => { patch({ creatorId: e.target.value }); setHow(false); setFixing(null); }} aria-label="Creator">
             {threads.map((t) => <option key={t.id} value={t.id}>{t.name} · {creatorStatus(s, t.id)[0]}</option>)}
           </select>
-        </label>
-        <Head sub={<>Current offer (v{cur?.version}): {termValue(cur?.terms, "fee_cents")} · {termValue(cur?.terms, "deliverables", brief.format)} · {termValue(cur?.terms, "exclusivity_days").toLowerCase()} exclusivity</>}>{c.name}.</Head>
-        {inbox.length > 0 && <p className="m label-s">{inbox.length > 1 ? "Replies" : "Reply"}</p>}
-        <ul className="inbox">
-          {inbox.map((m) => (
-            <li key={m.id}>
-              <p className="msg-s">“{m.text}”</p>
-              <p className="m">To offer v{m.offer_version}</p>
-              <Btn kind="k" onClick={() => read(m.text, m.offer_version)}>Read reply <Arrow /></Btn>
-            </li>
-          ))}
-        </ul>
-        {samples.length > 0 && (
-          <details className="samples">
-            <summary className="m">More example replies ({samples.length})</summary>
-            <ul className="inbox">
-              {samples.map((m) => (
-                <li key={m.id}>
-                  <p className="msg-s">“{m.text}”</p>
-                  <p className="m">To offer v{m.offer_version}</p>
-                  <button className="btn o sm" onClick={() => read(m.text, m.offer_version)}>Read <span className="arr">→</span></button>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
-        <label className="field">
-          <span className="m">Or paste a reply</span>
-          <textarea rows={3} maxLength={1500} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Paste the creator’s message" />
-        </label>
-        <Btn kind="o" disabled={!typed.trim()} onClick={() => read(typed, cur?.version ?? 1)}>Read <Arrow /></Btn>
-        {failed && (
-          <div className="notice warn" role="alert">
-            <p><strong>Couldn’t read this reply.</strong> {failed.msg} Nothing was changed.</p>
-            <div className="row">
-              <Btn kind="k" onClick={() => read(failed.text, failed.version)}>Retry</Btn>
-              <button className="btn o" onClick={() => setFailed(null)}>I’ll read it myself</button>
-            </div>
-          </div>
-        )}
-      </section>
+        </div>
+        <Head sub={<>Offer v{cur?.version}: {termValue(cur?.terms, "fee_cents")} · {termValue(cur?.terms, "deliverables", brief.format)} · {termValue(cur?.terms, "exclusivity_days").toLowerCase()} exclusivity</>}>{c.name}.</Head>
 
-      <section className="col wide" aria-live="polite">
-        {!r ? (
-          <div className="empty"><p className="b">Pick a reply.</p><p>Matchpoint shows what the creator agreed to, what they changed and what they asked.</p></div>
-        ) : (
+        {unread.map((m) => (
+          <div key={m.id} className="newreply">
+            <p className="m label-s">New reply{m.offer_version < (cur?.version ?? 1) ? `, written to offer v${m.offer_version}` : ""}</p>
+            <p className="msg-s">“{m.text}”</p>
+            <Btn kind="k" onClick={() => read(m.text, m.offer_version)}>Read reply <Arrow /></Btn>
+          </div>
+        ))}
+
+        {r && (
           <>
             <div className="tags">
               <LabelTag l={r.label} />
@@ -161,11 +135,11 @@ export function ReplyScreen() {
               <SourceTag source={r.source} seconds={saved.seconds} />
               {r.stale && <span className="tag trust-needs_human">Old offer</span>}
               {s.corrections.some((x) => x.creator_id === cid && x.text === saved.text && x.to === r.label) && <span className="tag fixed">Corrected by you</span>}
-              {deal.deal.status !== "confirmed" && fixing === null && <button className="link m fixlink" onClick={() => setFixing(r.label)}>Correct this</button>}
+              {!confirmed && fixing === null && <button className="link m fixlink" onClick={() => setFixing(r.label)}>Correct this</button>}
             </div>
             {fixing !== null && (
               <div className="fix" role="group" aria-label="Correct the reading">
-                <p className="m label-s">What did {c.name.split(" ")[0]} mean?</p>
+                <p className="m label-s">What did {first} mean?</p>
                 <div className="seg">
                   {(["Yes", "No", "Counteroffer", "Question", "Unclear"] as Label[]).map((l) => (
                     <button key={l} className={fixing === l ? "on" : ""} aria-pressed={fixing === l} onClick={() => setFixing(l)}>{l === "Counteroffer" ? "Counter" : l}</button>
@@ -178,88 +152,107 @@ export function ReplyScreen() {
                 <p className="hint">Your reading replaces Matchpoint’s and is logged. A yes still only counts on the current offer version.</p>
               </div>
             )}
-            <p className="gist b">{summary(r, c.name.split(" ")[0], saved.replyVersion, deal?.deal.status === "confirmed")}</p>
+            <p className="gist b">{summary(r, first, saved.replyVersion, confirmed)}</p>
             <Highlight text={saved.text} spans={r.evidence} conflicts={r.conflicts} ignoredFrom={r.ignored_from} />
-            <Audit r={r} replyVersion={saved.replyVersion} current={cur?.version ?? null} />
+            <Checks r={r} replyVersion={saved.replyVersion} current={cur?.version ?? null} first={first} open={how} onToggle={() => setHow((h) => !h)} />
+            {how && <Audit r={r} replyVersion={saved.replyVersion} current={cur?.version ?? null} />}
 
-            {(() => {
-              const changes = TERM_ROWS.map((row) => ({ row, said: replyCell(r, row.key, brief.format), offered: termValue(cur?.terms, row.key, brief.format) }))
-                .filter((x) => !["Not mentioned", "Accepted as offered", "Declined"].includes(x.said) && x.said !== x.offered);
-              return changes.length > 0 && (
-                <div className="changes">
-                  <p className="m label-s">What {c.name.split(" ")[0]} changed</p>
-                  <ul>
-                    {changes.map(({ row, said, offered }) => (
+            {changes.length > 0 && (
+              <div className="changes">
+                <p className="m label-s">What {first} changed</p>
+                <ul>
+                  {changes.map(({ row, said, offered }) => {
+                    const q = r.questions.find((x) => ABOUT_KEY[x.about] === row.key);
+                    return (
                       <li key={row.key}>
                         <span className="m k">{row.label}</span>
-                        {said === "Asked a question" ? <span>Asked a question</span> : <span><s className="was">{offered}</s> <span aria-hidden>→</span><span className="sr"> changed to </span> <strong>{said}</strong></span>}
+                        {said === "Asked a question"
+                          ? <span>Asked: “{q?.text ?? "a question"}”</span>
+                          : <span><s className="was">{offered}</s> <span aria-hidden>→</span><span className="sr"> changed to </span> <strong>{said}</strong></span>}
                         <span className="m act">{actionCell(r, row.key, cur!.terms, brief.limits.min_exclusivity_days)}</span>
                       </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })()}
-
-            <details className="full">
-              <summary className="m">Compare all terms</summary>
-              <table className="terms">
-                <caption className="m">Our offer vs {c.name.split(" ")[0]}’s reply</caption>
-                <thead><tr><th></th><th>We offered</th><th>{c.name.split(" ")[0]} said</th><th>To do</th></tr></thead>
-                <tbody>
-                  {TERM_ROWS.map((row) => (
-                    <tr key={row.key}>
-                      <th scope="row">{row.label}</th>
-                      <td>{termValue(cur?.terms, row.key, brief.format)}</td>
-                      <td className={replyCell(r, row.key, brief.format) === "Not mentioned" ? "dim" : "hl"}>{replyCell(r, row.key, brief.format)}</td>
-                      <td>{actionCell(r, row.key, cur!.terms, brief.limits.min_exclusivity_days)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </details>
-
-            {r.packages.length > 1 && <p className="note">{c.name.split(" ")[0]} gave {r.packages.length} options. Each price goes with its own number of {brief.format}s.</p>}
-            {r.questions.length > 0 && (
-              <div className="qs">
-                <p className="m label-s">{c.name.split(" ")[0]} asked</p>
-                <ul>{r.questions.map((q) => <li key={q.text}>“{q.text}”</li>)}</ul>
+                    );
+                  })}
+                </ul>
               </div>
             )}
+          </>
+        )}
 
-            <div className="next">
-              <p className="m label-s">Your move</p>
-              {r.label === "Counteroffer" && deal?.deal.status !== "confirmed" && (
-                <><p>{c.name.split(" ")[0]} countered. Find a deal that works for both sides.</p>
-                  <Btn kind="r" onClick={() => go("yes")}>Negotiate <Arrow /></Btn></>
-              )}
-              {deal?.deal.status === "confirmed" && <DealDone deal={deal.deal} format={brief.format} who={c.name.split(" ")[0]} manager />}
-              {r.label === "Yes" && deal?.deal.status !== "confirmed" && (
-                <p>{r.stale ? <>This yes is to an older offer (v{saved.replyVersion}). The current offer is v{cur?.version}, so nothing is agreed yet.</> : <>Nothing is agreed until the reply is checked.</>} Ask {c.name.split(" ")[0]} to confirm v{cur?.version}.</p>
-              )}
-              {r.label === "No" && (
-                <><p>{c.name.split(" ")[0]} said no. No more messages about this offer.</p>
-                  <FillSpot />
-                </>
-              )}
-              {r.label === "Question" && <p>Answered from the brief. Anything the brief doesn’t cover goes to the brand.</p>}
-              {r.label === "Unclear" && <p>Mixed signals, so nothing is agreed. Ask {c.name.split(" ")[0]} to clarify.</p>}
-              {draft && (
-                <div className={`draft ${draft.blocked ? "blocked" : ""}`}>
-                  <p className="m">Draft reply</p>
-                  <p className="dtext">{draft.text}</p>
-                  {draft.unanswered.length > 0 && <p className="hint">Needs the brand: {draft.unanswered.map((q) => `“${q}”`).join(", ")}</p>}
-                  {draft.blocked && <p className="hint err">{draft.block_reasons.join(" ")}</p>}
-                  {!draft.blocked && (draft.sent
-                    ? <p className="m sent">Sent (simulated) ✓</p>
-                    : <Btn kind="o" onClick={() => patch((p) => ({ drafts: { ...p.drafts, [cid]: { ...draft, sent: true } }, log: [...p.log, `Message to ${c.name} approved and sent (simulated).`] }))}>Send</Btn>)}
-                </div>
-              )}
+        {!r && unread.length === 0 && <p className="hint">No reply from {first} yet.</p>}
+        <details className="paste-reply" open={!r && unread.length === 0}>
+          <summary className="m">Got a new message from {first}? Paste it</summary>
+          <textarea rows={3} maxLength={1500} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={`Paste ${first}’s message`} aria-label={`Paste ${first}’s message`} />
+          <Btn kind="o" disabled={!typed.trim()} onClick={() => read(typed, cur?.version ?? 1)}>Read <Arrow /></Btn>
+        </details>
+        {failed && (
+          <div className="notice warn" role="alert">
+            <p><strong>Couldn’t read this reply.</strong> {failed.msg} Nothing was changed.</p>
+            <div className="row">
+              <Btn kind="k" onClick={() => read(failed.text, failed.version)}>Retry</Btn>
+              <button className="btn o" onClick={() => setFailed(null)}>I’ll read it myself</button>
             </div>
+          </div>
+        )}
+      </section>
+
+      <section className="col wide" aria-live="polite">
+        <Kicker>{r?.label === "Counteroffer" && !confirmed ? "Negotiate" : "Next step"}</Kicker>
+        {!r ? (
+          <div className="empty"><p className="b">Read {first}’s reply first.</p><p>Then this side shows what to do: confirm a yes, find an offer both sides accept, or fill the spot after a no.</p></div>
+        ) : confirmed ? (
+          <>
+            <DealDone deal={deal.deal} format={brief.format} who={first} manager />
+            {draft && r.label === "Yes" && <DraftBox draft={draft} first={first} onSend={() => patch((p) => ({ drafts: { ...p.drafts, [cid]: { ...draft, sent: true } }, log: [...p.log, `Message to ${c.name} approved and sent (simulated).`] }))} />}
+          </>
+        ) : (
+          <>
+            {r.label === "Counteroffer" && <Offers />}
+            {r.label === "Yes" && (
+              <p>{r.stale ? <>This yes is to an older offer (v{saved.replyVersion}). The current offer is v{cur?.version}, so nothing is agreed yet.</> : <>Nothing is agreed until the reply is checked.</>} Ask {first} to confirm v{cur?.version}.</p>
+            )}
+            {r.label === "No" && (
+              <><p>{first} said no. No more messages about this offer.</p>
+                <FillSpot />
+              </>
+            )}
+            {r.label === "Question" && <p>Answered from the brief. Anything the brief doesn’t cover goes to the brand.</p>}
+            {r.label === "Unclear" && <p>Mixed signals, so nothing is agreed. Ask {first} to clarify.</p>}
+            {draft && r.label !== "Counteroffer" && <DraftBox draft={draft} first={first} onSend={() => patch((p) => ({ drafts: { ...p.drafts, [cid]: { ...draft, sent: true } }, log: [...p.log, `Message to ${c.name} approved and sent (simulated).`] }))} />}
           </>
         )}
       </section>
     </div>
+  );
+}
+
+function DraftBox({ draft, first, onSend }: { draft: Draft; first: string; onSend: () => void }) {
+  return (
+    <div className={`draft ${draft.blocked ? "blocked" : ""}`}>
+      <p className="m">Message to {first} (draft)</p>
+      <p className="dtext">{draft.text}</p>
+      {draft.unanswered.length > 0 && <p className="hint">Needs the brand: {draft.unanswered.map((q) => `“${q}”`).join(", ")}</p>}
+      {draft.blocked && <p className="hint err">{draft.block_reasons.join(" ")}</p>}
+      {!draft.blocked && (draft.sent ? <p className="m sent">Sent (simulated) ✓</p> : <Btn kind="r" onClick={onSend}>Send to {first} <Arrow /></Btn>)}
+    </div>
+  );
+}
+
+const AS: Record<Label, string> = { Yes: "a yes", No: "a no", Counteroffer: "a counteroffer", Question: "a question", Unclear: "unclear" };
+
+/** One line: did the code checks back Claude's reading? The full panel opens on request. */
+function Checks({ r, replyVersion, current, first, open, onToggle }: { r: Reading; replyVersion: number; current: number | null; first: string; open: boolean; onToggle: () => void }) {
+  if (!r.ai_label) return null;
+  const quotes = `${r.evidence.length} ${r.evidence.length === 1 ? "quote" : "quotes"} found word for word`;
+  let kind = "ok", text: string;
+  if (r.stale) { kind = "bad"; text = `Claude read this as ${AS[r.ai_label]}, but it answers offer v${replyVersion} and the current offer is v${current}. Not counted.`; }
+  else if (r.trust !== "sure") { kind = "warn"; text = `Claude read this as ${AS[r.ai_label]}, but a check didn’t pass: ${r.trust_reasons[0] ?? "please check"} ${r.trust === "needs_human" ? "You decide." : "Check it."}`; }
+  else text = `Checked by code: ${quotes}, numbers match the message, answers offer v${replyVersion}.`;
+  return (
+    <p className={`checks ${kind}`}>
+      <span aria-hidden>{kind === "ok" ? "✓" : kind === "bad" ? "✗" : "!"}</span> <span>{text}</span>{" "}
+      <button className="link m" onClick={onToggle} aria-expanded={open}>{open ? "Hide details" : `How ${first}’s reply was read`}</button>
+    </p>
   );
 }
 

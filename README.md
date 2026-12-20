@@ -12,7 +12,7 @@ Everything in the demo is fictional and US-only (fees in USD). Nothing is sent a
 
 | Profile | What they do | What they never see |
 |---|---|---|
-| **Talent manager** (OVO) | Home (campaigns received) → Shortlist → Replies → Negotiate | — (sees private numbers with lock tags; **Hide private numbers** masks them) |
+| **Talent manager** (OVO) | Home (campaigns received) → Shortlist → Reply & negotiate (one page per creator) | — (sees private numbers with lock tags; **Hide private numbers** masks them) |
 | **Brand** (Halden Athletic) | Edits the brief and its limits, posts the campaign to OVO, approves or declines budget requests, sees each creator's status | Creators' private minimum rates |
 | **Creator, new** (Maya Reyes) | Edits their profile, accepts the current offer or replies with a counter or a question, sees and deletes what Matchpoint saved about them | The brand's max budget and minimums |
 | **Creator, returning** (Priya Nair) | The same, but starts with two saved facts from a past campaign: an exclusivity limit in Priya's own words and a past deal | The brand's max budget and minimums |
@@ -32,11 +32,13 @@ A red **Next** bar always says what to do next, so a first-time viewer can follo
 5. **Shortlist**: a budget bar under the campaign title (agreed, in talks, left). Seven creators fit, five are **Ruled out** with a reason, and a **Not available** note (Jordan) suggests Priya instead. **Best 4 for $15,000** says how many groups it checked and why these four. Priya's row already says the offer will use 60 days, because of what she told us last time.
 6. **Send offer to the 4 picks**, then **Read all 4 new replies**. Each row gets a one-line verdict: Priya said yes, Maya and Tessa countered, Luis said no.
 7. **Fill the spot** appears under the list with three choices and the new campaign total for each: invite the best fit left, invite the backup with the fewest conflicts, or ask Halden to go ahead with 3 creators. Invite one.
-8. Open **Maya**: *"I'm in for two Reels at $3,000 or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?"* One sentence sums it up, Maya's words are highlighted, and **What Maya changed** lists only the changed terms. **Correct this** lets you overrule the reading; the change is logged.
-9. **Negotiate** shows both offers that work side by side: **Option A** (same price, one fewer Reel, marked *Best fit*) and **Option B** (all three Reels for $3,500), each with the campaign total if Maya takes it. Open **What if…?**, set the max budget to $3,200 and the minimum to 3 Reels: no option works, and the screen says why and who could unblock it. Back to 2 Reels, **Choose Option A**, check the drafted message, **Send offer v2 to Maya**.
-10. The messages cross: Maya's quick *"Yes, happy to go ahead!"*, written to version 1, arrives after version 2 went out. **Go to replies** → **Read reply**: *Said yes*, *You decide*, "This yes answers version 1; the current offer is version 2." It doesn't count. **Send** the draft asking Maya to confirm version 2.
-11. **View as Maya** → **Accept version 2**. **Back to main screen** → **Talent manager** → **Open campaign**: two agreed, and the budget bar shows what is left.
-12. Turn on **Hide private numbers**: every budget and rate is masked, even inside sentences. **Test results** in the footer shows the measurements below and a runnable API example.
+8. Open **Priya**: the reply is a clear yes to the offer as sent, so it counted on its own. One line shows the code checks passed; the deal summary and a drafted thank-you are on the right. **Send to Priya**.
+9. Open **Maya** (**Reply & negotiate**): on the left, *"I'm in for two Reels at $3,000 or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?"* One sentence sums it up, Maya's words are highlighted, one line says what the code checks found (**How Maya's reply was read** opens the full panel), and **What Maya changed** lists only the changed terms. **Correct this** lets you overrule the reading; the change is logged.
+10. On the right, the offers that work for both sides, side by side: **Option A** (same price, one fewer Reel, marked *Best fit*) and **Option B** (all three Reels for $3,500), each with the campaign total if Maya takes it. Open **Brand's limits**, set the max fee to $3,200 and the minimum to 3 Reels, **Update offers**: no option works, and the screen says why and who could unblock it. **Back to the brief's limits**, **Choose Option A**, check the drafted message, **Send offer v2 to Maya**.
+    Tessa asked for $3,450 but the offer's 90 days of exclusivity is over Tessa's own 60-day limit; the offer lowers it to 60, which the brand allows, and says so.
+11. The messages cross: Maya's quick *"Yes, happy to go ahead!"*, written to version 1, arrives after version 2 went out and shows as a **New reply** on the same page. **Read reply**: *Said yes*, *You decide*, and the check line says "Claude read this as a yes, but it answers offer v1 and the current offer is v2. Not counted." **Send to Maya** the draft asking Maya to confirm version 2.
+12. **View as Maya** → **Accept version 2**. **Back to main screen** → **Talent manager** → **Open campaign**: two agreed, and the budget bar shows what is left.
+13. Turn on **Hide private numbers**: every budget and rate is masked, even inside sentences. **Test results** in the footer shows the measurements below and a runnable API example.
 
 ## How it works
 
@@ -70,7 +72,7 @@ web/ (React)  ──►  api/index.py (FastAPI, stateless)  ──►  matchpoin
 
 **Deal summary.** When a deal is agreed, the manager gets a one-page summary: the agreed terms, the creator's yes in their own words, and the next steps (contract for that exact version, the creative brief, the due date), with **Copy summary**. It holds no private numbers.
 
-**Claude, then the checks.** Every reading shows a panel with Claude's own label and what Claude alone would do, then each code check (quotes found word for word, numbers re-read, the offer version, any other reason) and the result. Where code overrules the model, it shows: on Maya's crossed yes, Claude says yes and would count it; the version check stops it. **The reading as JSON** shows exactly what the API returns.
+**Claude, then the checks.** Every reading shows one line with what the code checks found; **How … reply was read** opens a panel with Claude's own label and what Claude alone would do, then each code check (quotes found word for word, numbers re-read, the offer version, any other reason) and the result. Where code overrules the model, it shows: on Maya's crossed yes, Claude says yes and would count it; the version check stops it. **The reading as JSON** shows exactly what the API returns.
 
 **Recorded readings.** The demo's scripted replies replay Claude's own readings, recorded once from the live model so the video is repeatable (`matchpoint/ai/fixtures.json`); the app tags them *Recorded AI reading*, and the code checks run on them again each time. Any other reply, pasted by the manager or sent from a creator's view, is read live and tagged *Read live by AI* with how long it took.
 

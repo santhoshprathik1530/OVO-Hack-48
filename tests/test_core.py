@@ -370,3 +370,17 @@ def test_reading_keeps_the_models_label_next_to_the_checked_one():
                    evidence=[{"quote": "Yes, happy to go ahead!"}])
     r = check_reading(ai, "Yes, happy to go ahead!", offer, reply_version=1, current_version=2)
     assert r.ai_label == "Yes" and r.stale and r.trust == "needs_human"
+
+
+def test_offer_over_the_creators_exclusivity_limit_is_lowered_when_the_brand_allows_it():
+    tessa = KIT.creator("c_tessa")  # profile: at most 60 days
+    r = read_reply(reply("r_tessa_fee").text, OFFER, mode="fixture", reply_version=1, current_version=1)
+    lim = CreatorLimits(max_exclusivity_days=tessa.max_exclusivity_days, usage_ok=tessa.usage_ok)
+    res = solve(OFFER, BRIEF.limits, r, lim, creator_name="Tessa")
+    assert not res.no_deal
+    best = next(o for o in res.options if o.id == res.recommended)
+    assert best.terms.exclusivity_days == 60 and best.terms.fee_cents == 345000
+    assert "exclusivity_days" in best.changed and "Tessa's limit" in best.notes[0]
+    # If the brand needs more than the creator allows, nothing is lowered and the option fails.
+    res = solve(OFFER, limits(min_exclusivity_days=75), r, lim, creator_name="Tessa")
+    assert res.no_deal and not res.options[0].notes

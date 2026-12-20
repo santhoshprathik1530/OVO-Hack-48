@@ -4,7 +4,6 @@ import type { Role } from "./types";
 import { SignIn } from "./screens/SignIn";
 import { BriefScreen } from "./screens/Brief";
 import { ReplyScreen } from "./screens/Reply";
-import { FindMyYes } from "./screens/FindMyYes";
 import { BrandHome } from "./screens/BrandHome";
 import { CreatorHome } from "./screens/CreatorHome";
 import { Results } from "./screens/Results";
@@ -27,8 +26,7 @@ function Header() {
   const [menu, setMenu] = useState(false);
   const tabs = [
     { id: "brief" as const, t: "Shortlist" },
-    { id: "reply" as const, t: "Replies" },
-    { id: "yes" as const, t: "Negotiate" },
+    { id: "reply" as const, t: "Reply & negotiate" },
   ];
   return (
     <header className="nav">
@@ -41,7 +39,7 @@ function Header() {
           {tabs.map((t, i) => (
             <span key={t.id} className="step">
               {i > 0 && <span className="sep" aria-hidden>→</span>}
-              <a href={`#${t.id}`} className={s.screen === t.id ? "on" : ""} aria-current={s.screen === t.id ? "page" : undefined}
+              <a href={`#${t.id}`} className={(s.screen === "yes" ? "reply" : s.screen) === t.id ? "on" : ""} aria-current={(s.screen === "yes" ? "reply" : s.screen) === t.id ? "page" : undefined}
                  onClick={(e) => { e.preventDefault(); go(t.id); }}>{t.t}</a>
             </span>
           ))}
@@ -145,8 +143,7 @@ export default function App() {
           )}
           {s.role === "manager" && s.screen === "home" && <ManagerHome />}
           {s.role === "manager" && s.screen === "brief" && <BriefScreen />}
-          {s.role === "manager" && s.screen === "reply" && <ReplyScreen />}
-          {s.role === "manager" && s.screen === "yes" && <FindMyYes />}
+          {s.role === "manager" && (s.screen === "reply" || s.screen === "yes") && <ReplyScreen />}
           {s.role === "brand" && <BrandHome />}
           {s.role === "creator" && <CreatorHome />}
           <footer className="foot">

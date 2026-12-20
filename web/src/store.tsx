@@ -36,7 +36,9 @@ const RETURNING: Memory[] = [
 function load(): AppState | null {
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...blank, ...JSON.parse(raw) } : null;
+    if (!raw) return null;
+    const saved = { ...blank, ...JSON.parse(raw) };
+    return saved.screen === "yes" ? { ...saved, screen: "reply" } : saved;  // Negotiate now lives on the reply page
   } catch {
     return null;
   }
