@@ -127,6 +127,6 @@ Each step ends with something that runs. Steps 1–6 cover the full Maya demo.
 | Step | State |
 |---|---|
 | 1–6 | Done. The full Maya demo runs in the browser with no console errors, by keyboard and on a phone-sized screen |
-| 7 | Done for keyword rules and the shortlist. The AI rows need a live key: `python -m eval.run` |
+| 7 | Done: keyword rules, AI alone and Matchpoint measured through the deployed app (`python -m eval.run --remote URL`) |
 | 8 | Memory done. The optional classifier experiment was skipped |
 | 9 | README, `vercel.json`, video script and Devpost draft written. Not deployed |

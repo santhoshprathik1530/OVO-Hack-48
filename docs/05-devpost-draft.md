@@ -8,15 +8,15 @@ Brand deals stall in the inbox. A talent manager sends one offer to several crea
 
 ## What it does
 Matchpoint is a talent manager's workspace with three screens:
-- **01 Brief & shortlist:** ranks creators who fit the brief, explains every exclusion, and offers a backup when the obvious pick is ruled out.
+- **01 Brief & shortlist:** ranks creators who fit the brief, explains every exclusion, and picks the best group for the campaign budget by checking every possible group. **Read all** reads every new reply at once; after a no, **Fill the spot** offers the best fit left, the backup with the fewest conflicts, or going ahead with fewer, each with the new campaign total.
 - **02 Reply:** reads a creator's message, labels it (Yes, No, Counteroffer, Question, Unclear), highlights the exact words behind the reading, compares all five deal terms, and says what to do next.
 - **03 Find My Yes:** compares each package the creator offered with the brand's approved limits, finds the smallest change both sides can accept, explains any dead end in one sentence, and drafts the reply.
 
-Brands and creators each have their own view and edit their own information. Offers are versioned, and a deal is confirmed only when the creator accepts an exact version. Private numbers carry lock tags, never appear in drafts, and are masked in screen-share mode. Matchpoint remembers only limits a creator stated in their own words and deals they confirmed, each with a source and an expiry. The creator can delete any of it.
+Brands and creators each have their own view and edit their own information. Offers are versioned, and a deal is confirmed only when the creator accepts an exact version. Private numbers carry lock tags, never appear in drafts, and are masked in screen-share mode. Matchpoint remembers only limits a creator stated in their own words and deals they confirmed, each with a source and an expiry; a saved limit shapes that creator's next opening offer. The creator can delete any of it. The manager can correct any reading, and the correction is logged.
 
 ## How we built it
 - **AI:** Claude reads replies into a structured schema. Code then verifies it: quotes must appear word for word, numbers are re-parsed from those quotes, a "yes" that changes terms becomes a counteroffer, and a yes to an older version needs a human.
-- **Engine (Python):** a solver for Find My Yes, a deal state machine, drafts with a privacy guard, and memory rules.
+- **Engine (Python):** an exact search for the best group of creators within the budget, a solver for Find My Yes, a deal state machine, drafts with a privacy guard, and memory rules.
 - **App:** a FastAPI API that holds no state, and a React front end in OVO's visual style (text only, no images). Demo state lives in each visitor's browser.
 - **Data:** a fictional US data kit generated for the project: 4 briefs, 24 creators and the demo threads.
 - **Evaluation:** held-out replies, scored across three readers (keyword rules, AI alone, and AI with code checks), plus an independent re-check of every shortlist pick.
@@ -28,7 +28,7 @@ Brands and creators each have their own view and edit their own information. Off
 
 ## Accomplishments
 - Zero hard-rule violations across 285 shortlist picks (including 1,000 random creators), checked by separate code.
-- RESULTS_PLACEHOLDER: false confirmations, keyword rules vs Matchpoint, from eval/results.json.
+- On 45 held-out replies, the AI alone would have confirmed 3 deals the creator never agreed to (each a yes to an older offer version). With our code checks: 0. Matchpoint handles 71% of replies without a person and was right on every one of them. Keyword rules: 9 false confirmations.
 - The full demo works by keyboard and on a phone-sized screen.
 
 ## What we learned

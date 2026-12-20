@@ -26,53 +26,16 @@ The demo starts empty: no campaign posted, no offers sent. Follow the order a re
 A red **Next** bar always says what to do next, so a first-time viewer can follow along without reading every panel.
 
 1. **Maya Reyes** (new creator): details and private minimum rate; *No offers yet*.
-2. **Priya Nair** (returning creator): details on top, **Saved about you** below with two facts from a past campaign (source and expiry on each).
-3. **Halden Athletic** (brand): the brief and its private limits. Click **Post campaign to OVO**.
+2. **Priya Nair** (returning creator): details on top, **Saved about you** below with two facts from a past campaign, including *"I never go past 60 days of exclusivity"* (source and expiry on each).
+3. **Halden Athletic** (brand): the brief, a $15,000 campaign budget for 4 creators, and its private limits. Click **Post campaign to OVO**.
 4. **Back to talent manager**: the home page lists campaigns received (Halden's new one, a closed one from August). **Open campaign**.
-5. **Shortlist**: seven creators ranked, five **Ruled out** with a reason, and a **Not available** note (Jordan) that suggests Priya instead. Each row has a status tag. Click **Send offer to all 7**: six replies arrive, Omar is still *Waiting*.
-6. Priya's row → **Open** → **Read reply**: an exact yes, so the deal is agreed.
-7. In **Replies**, pick **Maya Reyes** from the **Creator** dropdown → **Read reply** on *"I'm in for two Reels at $3,000 or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?"* One sentence sums it up, Maya's words are highlighted, and **What Maya changed** lists only the changed terms.
-8. **Negotiate** opens on the answer: **Option A** (same price, one fewer Reel). Open **What if…?**, set the max budget to $3,200 and the minimum to 3 Reels: no option works, and the screen says why and who could unblock it. Back to 2 Reels, **Use this offer**, **Send to Maya** (version 2).
-9. **View as Maya** → **Accept version 2**. **Back to talent manager**: Priya and Maya both show *Agreed ✓* on the shortlist.
-10. Turn on **Hide private numbers**: every budget and rate is masked, even inside sentences.
-
-## Run it locally
-
-Requirements: Python 3.12+, Node 20+.
-
-```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -r requirements-dev.txt
-cd web && npm ci && npm run build && cd ..
-uvicorn api.index:app --port 8000
-```
-
-Open http://localhost:8000. For live front-end editing, run `npm run dev` in `web/` as well and open http://localhost:5173 (it proxies `/api` to port 8000).
-
-Without an API key the app runs on recorded readings of the scripted demo replies, tagged **Demo reading** on screen. Code checks still run on them. Any other reply shows *"Couldn't read this reply"* with **Retry** and **I'll read it myself**; nothing is guessed or changed.
-
-### Live AI
-
-Copy `.env.example` to `.env` and set:
-
-- `ANTHROPIC_API_KEY`: a key from a dedicated Anthropic Console workspace with a spend limit (ours: $25).
-- `MATCHPOINT_MODEL`: the current Claude Opus model ID from Anthropic's models page.
-
-Then, optionally:
-
-```bash
-python -m matchpoint.ai.record --check   # replace hand-authored fixtures with live readings
-python -m eval.run                       # measure all three readers (results appear in the app)
-python -m matchpoint.arena.run && python -m matchpoint.arena.check
-```
-
-### Tests
-
-```bash
-pytest
-```
-
-The tests cover the brief's scenarios with exact numbers, including the Maya draft word for word, yeses to an older offer, paired options, the privacy guard on drafts, deal state transitions, memory rules, the shortlist's hard rules, and the evaluation harness.
+5. **Shortlist**: a budget bar under the campaign title (agreed, in talks, left). Seven creators fit, five are **Ruled out** with a reason, and a **Not available** note (Jordan) suggests Priya instead. **Best 4 for $15,000** says how many groups it checked and why these four. Priya's row already says the offer will use 60 days, because of what she told us last time.
+6. **Send offer to the 4 picks**, then **Read all 4 new replies**. Each row gets a one-line verdict: Priya said yes, Maya and Tessa countered, Luis said no.
+7. **Fill the spot** appears under the list with three choices and the new campaign total for each: invite the best fit left, invite the backup with the fewest conflicts, or ask Halden to go ahead with 3 creators. Invite one.
+8. Open **Maya**: *"I'm in for two Reels at $3,000 or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?"* One sentence sums it up, Maya's words are highlighted, and **What Maya changed** lists only the changed terms. **Correct this** lets you overrule the reading; the change is logged.
+9. **Negotiate** opens on the answer: **Option A** (same price, one fewer Reel), with the campaign total if Maya takes it. Open **What if…?**, set the max budget to $3,200 and the minimum to 3 Reels: no option works, and the screen says why and who could unblock it. Back to 2 Reels, **Use this offer**, **Send to Maya** (version 2).
+10. **View as Maya** → **Accept version 2**. **Back to talent manager**: two agreed, and the budget bar shows what is left.
+11. Turn on **Hide private numbers**: every budget and rate is masked, even inside sentences. **Test results** in the footer shows the measurements below and a runnable API example.
 
 ## How it works
 
@@ -91,13 +54,17 @@ web/ (React)  ──►  api/index.py (FastAPI, stateless)  ──►  matchpoin
 - keeps each option paired ("two Reels at $3,000" never becomes "three Reels at $3,000")
 - tags each reading **Accepted**, **Declined**, **Counter**, **Question** or **Unclear**, and rates how sure it is: **Clear**, **Check this** or **You decide**. Only *Clear* readings act without a person
 
+**Who to invite.** The shortlist applies the hard rules (niche, location, audience size, availability, blocked categories) and ranks the creators who pass. **Best N for the budget** then checks every possible group of N against the campaign budget and picks the group with the best total fit; the expected cost of each creator is the offer fee, or their private minimum when that is higher. It is exact, not a guess: the tests compare it with a separate brute force at 28 budgets from $9,000 to $15,750. After a no, it re-runs with the agreed and in-talks creators kept and the creator who declined left out.
+
 **Negotiate** checks every option the creator gave against the brand's limits (max budget, minimum Reels, minimum exclusivity, usage, due date) and the creator's own limits, ranks the ones that work by fewest changed terms, then lowest added cost, and explains each failure in one sentence. The best fit is shown first; the rest sit under **Other options**. Our own suggestions are labelled *Our suggestion* and say who decides (brand, creator or you). A budget raise goes to the brand as an approval request.
 
 **Versions.** Offers are versioned. Any term change voids an earlier yes; the creator must accept the exact current version.
 
 **Privacy.** The brand's max budget and the creator's minimum rate never appear in drafts (a guard blocks any amount other than the proposed fee) or in the other profiles. The manager sees them with lock tags; **Hide private numbers** masks them.
 
-**Memory.** Matchpoint saves only limits a creator stated in their own words (with the quote) and deals they agreed, each with a source and an expiry (six months for limits, a year for deals). A counter price is never saved as a rate. The creator sees everything under **Saved about you** and can delete any of it.
+**Memory.** Matchpoint saves only limits a creator stated in their own words (with the quote) and deals they agreed, each with a source and an expiry (six months for limits, a year for deals). A counter price is never saved as a rate. A saved limit shapes the next opening offer: Priya told us she never goes past 60 days of exclusivity, so her offer says 60 instead of 90, and the row says why. If the limit is below the brand's minimum, the offer stays as it is and the row warns that a counter is likely. The creator sees everything under **Saved about you** and can delete any of it.
+
+**Corrections.** The manager can overrule any reading with **Correct this**. The correction is applied, tagged *Corrected by you* and logged. A corrected yes still only counts on the current offer version.
 
 ## Data
 
@@ -117,13 +84,20 @@ Output: `arena/answers.json` (`format: "matchpoint-arena/1"`, schema in `arena/s
 
 Measured with `python -m eval.run` on held-out replies the app never saw while it was built. These are our own measurements, not official Arena scores, and the sample is small.
 
-| Reader | Replies | Intent right | Acts without a human | False confirmations |
+| Reader | Intent right | Acts without a human | Right when acting alone | False confirmations |
 |---|---|---|---|---|
-| Keyword rules | 45 | 58% | 62% | 9 of 37 |
-| AI alone (no checks) | — | not yet measured | | |
-| Matchpoint (AI + code checks) | — | not yet measured | | |
+| Keyword rules | 58% | 62% (28 of 45) | 61% | 9 of 37 |
+| AI alone (no checks) | 98% | 100% (45 of 45) | 98% | 3 of 37 |
+| **Matchpoint (AI + code checks)** | 93% | 71% (32 of 45) | **100%** | **0 of 37** |
 
-*A false confirmation means the reader would confirm a deal the creator did not accept on the current version: a yes with conditions, a yes to an older version, or a no. The AI rows need a live key; run `python -m eval.run` to fill them in.*
+45 held-out replies, measured through the deployed app on 20 December 2026 (`python -m eval.run --remote https://ovo-hack-48-matchpoint.vercel.app`). *A false confirmation means the reader would confirm a deal the creator did not accept on the current version: a yes with conditions, a yes to an older version, or a no.*
+
+What this says:
+
+- The AI alone reads intent very well, but it would have booked **3 deals nobody agreed to**. All three were a yes to version 1 after version 2 had been sent.
+- The code checks stop all three. The price is that 13 of 45 replies go to a person instead of being handled alone. When Matchpoint does act alone, it was right every time.
+- The three replies Matchpoint labels differently from us all went to a person, none was acted on: one the AI itself called unclear, one where a fee written in words ("twelve hundred dollars") was not found as a number, one where "not interested" in exclusivity was not a number to check.
+- The checks were written before this measurement and were not tuned on these replies.
 
 **Shortlist:** 0 hard-rule violations in 285 picks (29 from the 24 kit creators, 256 from 1,000 randomly generated creators), re-checked by separate code. As a sanity check, removing the availability rule from the shortlist makes the checker report 144 violations.
 
