@@ -9,6 +9,7 @@ import { BrandHome } from "./screens/BrandHome";
 import { CreatorHome } from "./screens/CreatorHome";
 import { Results } from "./screens/Results";
 import { WhoSees } from "./screens/WhoSees";
+import { NextStep, RoleBanner } from "./components/guide";
 
 const ROLE_NAME: Record<Role, string> = { manager: "Talent manager", brand: "Halden Athletic", creator: "Maya Reyes" };
 
@@ -103,6 +104,7 @@ export default function App() {
       {!s.role ? <SignIn /> : (
         <main id="main" tabIndex={-1}>
           {s.role === "manager" && <CampaignBar />}
+          {s.role === "manager" ? <NextStep /> : <RoleBanner />}
           {error && (
             <div className="notice err" role="alert">
               <span>{error}</span>

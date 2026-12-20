@@ -4,6 +4,7 @@ import { useApp } from "../store";
 import type { Creator, Usage } from "../types";
 import { TERM_ROWS, date, termValue } from "../format";
 import { Arrow, Btn, Head, Kicker } from "../components/ui";
+import { DealDone } from "../components/guide";
 
 const ME = "c_maya";
 const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
@@ -90,6 +91,7 @@ export function CreatorHome() {
         <Kicker n="02">Offers</Kicker>
         <Head sub="You can accept the current offer only.">{brief.brand}.</Head>
         {!d && <p>No offers yet.</p>}
+        {d && <DealDone deal={d} format={brief.format} who="You" />}
         <ol className="versions">
           {versions.map((v) => {
             const isCur = v.version === current?.version;

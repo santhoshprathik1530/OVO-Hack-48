@@ -1,0 +1,92 @@
+import type { ReactNode } from "react";
+import { useApp } from "../store";
+import type { Deal } from "../types";
+import { TERM_ROWS, termValue } from "../format";
+import { Arrow } from "./ui";
+
+const ROLE_LINE = { brand: "Halden Athletic, the brand", creator: "Maya Reyes, the creator" } as const;
+
+function Banner({ kind, lead, children, action }: { kind: "todo" | "role" | "done"; lead: string; children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className={`guide ${kind}`} role="status">
+      <p><span className="m lead">{lead}</span> {children}</p>
+      {action}
+    </div>
+  );
+}
+
+/** One line under the campaign bar telling the manager what to do now. */
+export function NextStep() {
+  const { s, creator, go, patch, current } = useApp();
+  const cid = s.creatorId;
+  const c = creator(cid);
+  const d = s.deals[cid]?.deal;
+  if (!c || !d) return null;
+  const first = c.name.split(" ")[0];
+  const r = s.readings[cid]?.reading;
+  const cur = current(cid);
+  const btn = (text: string, onClick: () => void) => <button className="btn k sm" onClick={onClick}>{text} <Arrow /></button>;
+
+  if (d.status === "confirmed") return <Banner kind="done" lead="Done ✓">Deal agreed with {first} on offer v{d.confirmed_version}.</Banner>;
+  if (d.status === "declined") {
+    return <Banner kind="todo" lead="Next">{first} said no. Send the offer to the next best match.
+      {s.screen !== "reply" && btn("Go to replies", () => go("reply"))}</Banner>;
+  }
+  if (!r) {
+    return s.screen === "reply"
+      ? <Banner kind="todo" lead="Next">Click <strong>Read reply</strong> on {first}’s message.</Banner>
+      : <Banner kind="todo" lead="Next">{first} replied to your offer. Read the reply.{" "}{btn("Go to replies", () => go("reply"))}</Banner>;
+  }
+  if (r.label === "Counteroffer") {
+    const sent = d.status === "awaiting_creator" && d.versions.length > 1;
+    if (sent) {
+      return <Banner kind="todo" lead="Next">New offer v{cur?.version} sent. {first} accepts or replies. See it from {first}’s side.
+        {btn(`View as ${first}`, () => patch({ role: "creator" }))}</Banner>;
+    }
+    if (s.approvals.some((a) => a.status === "open" && a.creator_id === cid)) {
+      return <Banner kind="todo" lead="Next">The brand has to approve the budget raise.
+        {btn("View as Halden Athletic", () => patch({ role: "brand" }))}</Banner>;
+    }
+    if (s.screen !== "yes") return <Banner kind="todo" lead="Next">{first} countered. Find a deal both sides accept.{s.screen !== "reply" && btn("Negotiate", () => go("yes"))}</Banner>;
+    if (s.chosen[cid]) return <Banner kind="todo" lead="Next">Check the message, then send the new offer to {first}.</Banner>;
+    return <Banner kind="todo" lead="Next">Use the best option, or try “What if…?” to change the brand’s limits.</Banner>;
+  }
+  const toReply = s.screen !== "reply" ? btn("Go to replies", () => go("reply")) : null;
+  if (r.label === "Yes") return <Banner kind="todo" lead="Next">{r.stale ? `${first} said yes to an older offer.` : "Check the reply."} Ask {first} to confirm v{cur?.version}.{toReply}</Banner>;
+  if (r.label === "Question") return <Banner kind="todo" lead="Next">Send {first} the answer.{toReply}</Banner>;
+  return <Banner kind="todo" lead="Next">Ask {first} what they meant. Nothing is agreed yet.{toReply}</Banner>;
+}
+
+/** Shown when the brand or creator view is open, so viewers know whose screen this is. */
+export function RoleBanner() {
+  const { s, patch } = useApp();
+  if (s.role !== "brand" && s.role !== "creator") return null;
+  const d = s.deals.c_maya?.deal;
+  let hint = "";
+  if (s.role === "creator") {
+    hint = d?.status === "confirmed" ? "Deal agreed ✓" : d?.status === "declined" ? "" : `Next: accept offer v${d?.versions.length ?? 1} or reply.`;
+  } else {
+    const open = s.approvals.filter((a) => a.status === "open").length;
+    hint = open ? `Next: approve or decline ${open === 1 ? "the request" : `${open} requests`}.` : "";
+  }
+  return (
+    <Banner kind="role" lead="Viewing as" action={<button className="btn w sm" onClick={() => patch({ role: "manager" })}>Back to talent manager</button>}>
+      <strong>{ROLE_LINE[s.role]}.</strong> This is what they see. {hint}
+    </Banner>
+  );
+}
+
+/** The payoff: final agreed terms. */
+export function DealDone({ deal, format, who }: { deal: Deal; format: string; who: string }) {
+  const v = deal.versions.find((x) => x.version === deal.confirmed_version);
+  if (deal.status !== "confirmed" || !v) return null;
+  return (
+    <section className="done-card" aria-label="Deal agreed">
+      <p className="m">Deal agreed · offer v{v.version}</p>
+      <p className="b big">{who} said yes. ✓</p>
+      <dl className="tl">
+        {TERM_ROWS.map((r) => <div key={r.key}><dt className="m">{r.label}</dt><dd>{termValue(v.terms, r.key, format)}</dd></div>)}
+      </dl>
+    </section>
+  );
+}
