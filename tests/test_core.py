@@ -143,8 +143,8 @@ def test_maya_preserve_budget_and_scope():
     assert (b.terms.fee_cents, b.terms.deliverables, b.terms.exclusivity_days) == (350000, 3, 30)
     assert res.recommended == a.id and a.added_cost_cents == 0 and b.added_cost_cents == 50000
     assert b.headroom_cents == 10000
-    assert a.summary == "No extra spend, one fewer Reel"
-    assert b.summary == "$500 extra, $100 below the ceiling, all three Reels kept"
+    assert a.summary == "Same price, one fewer Reel"
+    assert b.summary == "$500 extra, $100 under budget, all three Reels kept"
     assert solve(OFFER, BRIEF.limits, r, maya_limits(), preference="budget").recommended == a.id
     assert solve(OFFER, BRIEF.limits, r, maya_limits(), preference="scope").recommended == b.id
 
@@ -153,15 +153,15 @@ def test_ceiling_3200_only_two_reels_survive():
     res = solve(OFFER, limits(ceiling_cents=320000), maya_reading(), maya_limits())
     feasible = [o for o in res.options if o.feasible]
     assert [o.terms.deliverables for o in feasible] == [2]
-    assert any("$300 above the $3,200 ceiling" in v for o in res.options for v in o.violations)
+    assert any("$300 over the $3,200 budget" in v for o in res.options for v in o.violations)
 
 
 def test_ceiling_3200_and_three_reels_no_deal_explains_gap():
     res = solve(OFFER, limits(ceiling_cents=320000, min_deliverables=3), maya_reading(), maya_limits(), creator_name="Maya")
     assert res.no_deal and res.recommended is None
-    assert "$300 above the $3,200 ceiling" in res.explanation
+    assert "$300 over the $3,200 budget" in res.explanation
     assert "one short of the 3-Reel minimum" in res.explanation
-    assert any(s.who_decides == "creator" and "not offered by Maya" in s.text for s in res.suggestions)
+    assert any(s.who_decides == "creator" and "not from Maya" in s.text for s in res.suggestions)
 
 
 def test_contradictory_constraints_named():
@@ -196,10 +196,10 @@ def test_private_amounts_never_in_drafts():
 def test_full_maya_flow_and_stale_acceptance():
     d = state.new_deal("b_halden", "c_maya", "Maya Reyes", OFFER)
     d = state.apply_reply(d, maya_reading(), reply_version=1)
-    assert d.status == "countered" and d.label() == "Counteroffer: manager to decide"
+    assert d.status == "countered" and d.label() == "Maya countered, your move"
     two = Terms(fee_cents=300000, deliverables=2, usage="organic", exclusivity_days=30, deadline="2027-01-15")
     d = state.approve_and_send(state.draft_revision(d, two))
-    assert d.current.version == 2 and d.label() == "Awaiting Maya's confirmation"
+    assert d.current.version == 2 and d.label() == "Waiting for Maya to confirm"
     # A yes to version 1 after version 2 exists is stale.
     stale = read_reply(reply("r_maya_stale").text, OFFER, mode="fixture", reply_version=1, current_version=2)
     assert stale.stale and stale.trust == "needs_human"
@@ -230,7 +230,7 @@ def test_shortlist_constraints_and_spotlight():
     assert any("Not on Instagram" in x for x in ex["c_dana"])
     assert any("Booked until January 31" in x for x in ex["c_leah"])
     assert any("Doesn't work with sportswear" in x for x in ex["c_sam"])
-    assert any("above the approved ceiling" in x for x in ex["c_marcus"])
+    assert any("over the brand's budget" in x for x in ex["c_marcus"])
     tessa = next(r for r in sl.eligible if r.creator_id == "c_tessa")
     assert tessa.eligibility.gap_cents == 45000
     assert sl.spotlight["creator_id"] == "c_jordan" and sl.spotlight["backup_id"] in ids

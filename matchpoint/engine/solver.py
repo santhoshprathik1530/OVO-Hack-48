@@ -70,7 +70,7 @@ def check_terms(t: Terms, limits: BrandLimits, creator: CreatorLimits, fmt: str)
     if t.fee_cents is None:
         u.append("Fee not stated.")
     elif limits.ceiling_cents is not None and t.fee_cents > limits.ceiling_cents:
-        v.append(f"{fmt_money(t.fee_cents)} is {fmt_money(t.fee_cents - limits.ceiling_cents)} above the {fmt_money(limits.ceiling_cents)} ceiling.")
+        v.append(f"{fmt_money(t.fee_cents)} is {fmt_money(t.fee_cents - limits.ceiling_cents)} over the {fmt_money(limits.ceiling_cents)} budget.")
     if t.deliverables is None:
         u.append("Number of deliverables not stated.")
     elif limits.min_deliverables is not None and t.deliverables < limits.min_deliverables:
@@ -97,12 +97,12 @@ def _summary(t: Terms, offer: Terms, limits: BrandLimits, fmt: str) -> str:
     if t.fee_cents is not None and offer.fee_cents is not None:
         extra = t.fee_cents - offer.fee_cents
         if extra == 0:
-            parts.append("No extra spend")
+            parts.append("Same price")
         elif extra > 0:
             s = f"{fmt_money(extra)} extra"
             if limits.ceiling_cents is not None and t.fee_cents <= limits.ceiling_cents:
                 room = limits.ceiling_cents - t.fee_cents
-                s += ", at the ceiling" if room == 0 else f", {fmt_money(room)} below the ceiling"
+                s += ", at the budget limit" if room == 0 else f", {fmt_money(room)} under budget"
             parts.append(s)
         else:
             parts.append(f"{fmt_money(-extra)} saved")
@@ -134,7 +134,7 @@ def solve(offer: Terms, limits: BrandLimits, reading: Reading, creator: CreatorL
     for i, (terms, stated, ev) in enumerate(creator_options(reading, offer)):
         violations, unknowns = check_terms(terms, limits, creator, fmt)
         options.append(Option(
-            id=f"pkg_{chr(97 + i)}", name=f"Package {chr(65 + i)}", source="creator", terms=terms, stated=stated,
+            id=f"pkg_{chr(97 + i)}", name=f"Option {chr(65 + i)}", source="creator", terms=terms, stated=stated,
             changed=terms.changed_from(offer),
             added_cost_cents=(terms.fee_cents - offer.fee_cents) if terms.fee_cents is not None and offer.fee_cents is not None else None,
             feasible=not violations, violations=violations, unknowns=unknowns,
@@ -173,9 +173,9 @@ def solve(offer: Terms, limits: BrandLimits, reading: Reading, creator: CreatorL
                                       f"{best.name} wins on cost ({best.summary[:1].lower() + best.summary[1:]}); "
                                       f"{second.name}: {second.summary[:1].lower() + second.summary[1:]}.")
             elif preference == "budget":
-                result.explanation = f"Preserving budget: {best.name} ({best.summary[:1].lower() + best.summary[1:]})."
+                result.explanation = f"Lowest cost: {best.name} ({best.summary[:1].lower() + best.summary[1:]})."
             elif preference == "scope":
-                result.explanation = f"Preserving scope: {best.name} ({best.summary[:1].lower() + best.summary[1:]})."
+                result.explanation = f"Most {fmt}s: {best.name} ({best.summary[:1].lower() + best.summary[1:]})."
             else:
                 result.explanation = f"{best.name} changes the fewest terms ({best.summary[:1].lower() + best.summary[1:]})."
         if best.unknowns:
@@ -185,7 +185,7 @@ def solve(offer: Terms, limits: BrandLimits, reading: Reading, creator: CreatorL
     # Nothing works: name the conflicts and offer clearly-labelled suggestions.
     result.no_deal = True
     result.conflicts = [f"{o.name}: {v}" for o in options for v in o.violations]
-    result.explanation = f"No option {creator_name} stated works. " + " ".join(result.conflicts)
+    result.explanation = f"Neither of {creator_name}'s options works yet. " + " ".join(result.conflicts)
     for o in options:
         if len(o.violations) != 1:
             continue
@@ -194,11 +194,11 @@ def solve(offer: Terms, limits: BrandLimits, reading: Reading, creator: CreatorL
             gap = t.fee_cents - limits.ceiling_cents
             result.suggestions.append(Suggestion(
                 who_decides="brand",
-                text=f"Ask the brand to raise the ceiling by {fmt_money(gap)} to accept {o.name} as stated."))
+                text=f"Ask the brand to raise the budget by {fmt_money(gap)} for {o.name}."))
             result.suggestions.append(Suggestion(
                 who_decides="creator", terms=t.model_copy(update={"fee_cents": limits.ceiling_cents}),
-                text=(f"System suggestion, not offered by {creator_name}: ask for {_fmt_qty(t.deliverables, fmt)} at "
-                      f"{fmt_money(limits.ceiling_cents)}, {fmt_money(gap)} less than requested.")))
+                text=(f"Our idea (not from {creator_name}): offer {_fmt_qty(t.deliverables, fmt)} at "
+                      f"{fmt_money(limits.ceiling_cents)}, {fmt_money(gap)} less than asked.")))
         if limits.min_deliverables is not None and t.deliverables is not None and t.deliverables < limits.min_deliverables:
             result.suggestions.append(Suggestion(
                 who_decides="brand",

@@ -41,15 +41,15 @@ class Deal(BaseModel):
     def label(self) -> str:
         first = self.creator_name.split()[0]
         return {
-            "offered": f"Awaiting {first}'s reply",
-            "awaiting_creator": f"Awaiting {first}'s confirmation",
-            "countered": "Counteroffer: manager to decide",
-            "question_open": "Question open: manager to answer",
-            "needs_clarification": f"Unclear reply: ask {first} to clarify",
-            "needs_reconfirmation": f"Stale yes: {first} must confirm the current version",
-            "revised_pending_approval": "Revised offer drafted: manager approval needed",
-            "confirmed": f"Confirmed: version {self.confirmed_version}",
-            "declined": f"{first} declined this offer",
+            "offered": f"Offer sent, waiting for {first}",
+            "awaiting_creator": f"Waiting for {first} to confirm",
+            "countered": f"{first} countered, your move",
+            "question_open": f"{first} asked a question",
+            "needs_clarification": f"Unclear, ask {first}",
+            "needs_reconfirmation": f"Yes to old offer, ask {first} again",
+            "revised_pending_approval": "New offer ready to send",
+            "confirmed": f"Deal agreed (v{self.confirmed_version})",
+            "declined": f"{first} said no",
         }[self.status]
 
 

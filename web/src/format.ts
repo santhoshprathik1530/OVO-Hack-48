@@ -21,7 +21,7 @@ export const TERM_ROWS: { key: keyof Terms; label: string }[] = [
   { key: "deliverables", label: "Deliverables" },
   { key: "usage", label: "Usage rights" },
   { key: "exclusivity_days", label: "Exclusivity" },
-  { key: "deadline", label: "Deadline" },
+  { key: "deadline", label: "Due date" },
 ];
 
 export function termValue(t: Terms | null | undefined, key: keyof Terms, format = "Reel"): string {

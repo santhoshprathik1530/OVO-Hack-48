@@ -29,8 +29,8 @@ export function BrandHome() {
   return (
     <div className="screen brand">
       <section className="col">
-        <Kicker n="01">Your brief</Kicker>
-        <Head sub="What OVO's booking form collects. Edit anything: the talent manager sees changes immediately. Your ceiling is never shown to creators.">{brief.brand}.</Head>
+        <Kicker n="1">Your brief</Kicker>
+        <Head sub="Edit anything. Your budget is never shown to creators.">{brief.brand}.</Head>
         <div className="grid2 text-fields">
           <label className="field"><span className="m">Campaign</span><input value={brief.campaign} onChange={(e) => updateBrief({ ...brief, campaign: e.target.value })} /></label>
           <label className="field"><span className="m">Goal</span><input value={brief.goal ?? ""} onChange={(e) => updateBrief({ ...brief, goal: e.target.value || null })} /></label>
@@ -46,8 +46,8 @@ export function BrandHome() {
       </section>
 
       <section className="col wide">
-        <Kicker n="02">Approvals</Kicker>
-        <Head sub="Requests from your talent manager that go beyond the limits you approved.">{open.length ? `${open.length} waiting.` : "Nothing waiting."}</Head>
+        <Kicker n="2">Approvals</Kicker>
+        <Head sub="Requests to go over your budget or limits.">{open.length ? `${open.length} to review.` : "Nothing to review."}</Head>
         <ul className="approvals">
           {s.approvals.map((a) => (
             <li key={a.id} className={a.status}>
@@ -59,8 +59,8 @@ export function BrandHome() {
           ))}
         </ul>
 
-        <Kicker n="03">Shortlist status</Kicker>
-        <Head sub="Prices you know, and what is still open. Creators' private rates are not shown to you.">The board.</Head>
+        <Kicker n="3">Creators</Kicker>
+        <Head sub="Where each creator stands.">Status.</Head>
         <table className="terms">
           <thead><tr><th>Creator</th><th>Status</th><th>Price</th></tr></thead>
           <tbody>

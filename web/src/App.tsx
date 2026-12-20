@@ -16,9 +16,9 @@ function Header() {
   const { s, patch, go, reset } = useApp();
   const [menu, setMenu] = useState(false);
   const tabs = [
-    { id: "brief" as const, n: "01", t: "Brief & shortlist" },
-    { id: "reply" as const, n: "02", t: "Reply" },
-    { id: "yes" as const, n: "03", t: "Find My Yes" },
+    { id: "brief" as const, n: "1", t: "Shortlist" },
+    { id: "reply" as const, n: "2", t: "Replies" },
+    { id: "yes" as const, n: "3", t: "Negotiate" },
   ];
   return (
     <header className="nav">
@@ -39,8 +39,8 @@ function Header() {
       <div className="r">
         {s.role === "manager" && (
           <button className={`btn o sm ${s.screenShare ? "on" : ""}`} aria-pressed={s.screenShare} onClick={() => patch({ screenShare: !s.screenShare })}
-                  title="Hide every private value while you share your screen">
-            {s.screenShare ? "Screen share: on" : "Screen share"}
+                  title="Hide budgets and rates while you share your screen">
+            {s.screenShare ? "Private numbers hidden" : "Hide private numbers"}
           </button>
         )}
         <div className="switch">
@@ -49,7 +49,7 @@ function Header() {
           </button>
           {menu && (
             <div className="menu" role="menu">
-              <p className="m">Switch profile (demo)</p>
+              <p className="m">View as</p>
               {(["manager", "brand", "creator"] as Role[]).map((r) => (
                 <button key={r} role="menuitem" className={s.role === r ? "on" : ""} onClick={() => { patch({ role: r }); setMenu(false); }}>
                   {ROLE_NAME[r]} <span className="m">{r === "manager" ? "OVO" : r}</span>
@@ -79,10 +79,10 @@ function CampaignBar() {
       </div>
       {d && c && (
         <dl>
-          <div><dt className="m">Thread</dt><dd>{c.name}</dd></div>
-          <div><dt className="m">Offer</dt><dd>Version {v?.version}</dd></div>
+          <div><dt className="m">Creator</dt><dd>{c.name}</dd></div>
+          <div><dt className="m">Offer</dt><dd>v{v?.version}</dd></div>
           <div><dt className="m">Status</dt><dd className={`status st-${d.deal.status}`}>{d.label}</dd></div>
-          <div><dt className="m">Next to act</dt><dd>{d.who_acts === "nobody" ? "Done" : d.who_acts === "creator" ? c.name.split(" ")[0] : d.who_acts === "manager" ? "You" : d.who_acts}</dd></div>
+          <div><dt className="m">Whose move</dt><dd>{d.who_acts === "nobody" ? "Done ✓" : d.who_acts === "creator" ? c.name.split(" ")[0] : d.who_acts === "manager" ? "You" : d.who_acts}</dd></div>
         </dl>
       )}
     </section>
@@ -115,10 +115,10 @@ export default function App() {
           {s.role === "brand" && <BrandHome />}
           {s.role === "creator" && <CreatorHome />}
           <footer className="foot">
-            <p className="m">Matchpoint · OVO Hack 48 prototype · Fictional data · Nothing is sent: every outbound action is simulated</p>
+            <p className="m">Matchpoint · demo with made-up data · nothing is really sent</p>
             <div className="links">
               {s.role === "manager" && <button className="link m" onClick={() => setDrawer("who")}>Who sees what</button>}
-              <button className="link m" onClick={() => setDrawer("results")}>Measured results &amp; Arena</button>
+              <button className="link m" onClick={() => setDrawer("results")}>Test results</button>
               <button className="link m" onClick={() => reset()}>Reset demo ↺</button>
             </div>
           </footer>

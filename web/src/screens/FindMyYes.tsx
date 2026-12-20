@@ -70,9 +70,9 @@ export function FindMyYes() {
     return (
       <div className="screen yes">
         <section className="col wide empty">
-          <Kicker n="03">Find My Yes</Kicker>
-          <Head sub={`Read a counteroffer from ${first} first. Find My Yes compares the original offer with the creator's conditions.`}>Nothing to solve yet.</Head>
-          <Btn kind="k" onClick={() => go("reply")}>Go to the reply <Arrow /></Btn>
+          <Kicker n="3">Negotiate</Kicker>
+          <Head sub={`Read ${first}’s counter first.`}>Nothing to negotiate yet.</Head>
+          <Btn kind="k" onClick={() => go("reply")}>Go to replies <Arrow /></Btn>
         </section>
       </div>
     );
@@ -99,7 +99,7 @@ export function FindMyYes() {
   function askBrand(amount: number) {
     patch((p) => ({ approvals: [...p.approvals.filter((a) => a.status !== "open"), {
       id: `ap_${Date.now()}`, creator_id: cid, kind: "raise_ceiling", amount_cents: amount, status: "open",
-      text: `Raise the ceiling for ${c!.name} by ${money(amount)} to accept the stated package.` }] }));
+      text: `Raise the budget for ${c!.name} by ${money(amount)}.` }] }));
   }
 
   const pending = deal?.deal.status === "awaiting_creator" && deal.deal.versions.length > 1;
@@ -108,11 +108,11 @@ export function FindMyYes() {
   return (
     <div className="screen yes">
       <section className="col">
-        <Kicker n="03">Find My Yes</Kicker>
-        <Head sub="Edit a limit and every package is rechecked at once.">What would make this a yes?</Head>
+        <Kicker n="3">Negotiate</Kicker>
+        <Head sub="Change a limit to see what works.">Find the yes.</Head>
         <div className="controls">
           <label className="field">
-            <span className="m">Budget ceiling per creator</span>
+            <span className="m">Brand’s max budget</span>
             <Private who="Brand only">
               <span className="num-in"><span className="affix">$</span>
                 <input aria-label="Budget ceiling" inputMode="decimal" value={s.screenShare ? "" : ceilTxt} onChange={(e) => setCeilTxt(e.target.value)}
@@ -120,31 +120,31 @@ export function FindMyYes() {
               </span>
             </Private>
           </label>
-          <label className="field"><span className="m">Minimum {brief.format}s</span>
+          <label className="field"><span className="m">Brand’s min. {brief.format}s</span>
             <Stepper label={`Minimum ${brief.format}s`} value={limits.min_deliverables} onChange={(v) => setLimits({ min_deliverables: v })} /></label>
-          <label className="field"><span className="m">Minimum exclusivity</span>
+          <label className="field"><span className="m">Brand’s min. exclusivity</span>
             <Stepper label="Minimum exclusivity" step={15} suffix="days" value={limits.min_exclusivity_days} onChange={(v) => setLimits({ min_exclusivity_days: v })} /></label>
           <div className="field">
-            <span className="m">Preserve</span>
-            <div className="seg" role="radiogroup" aria-label="What to preserve">
-              {([["fewest", "Fewest changes"], ["budget", "Budget"], ["scope", "Scope"]] as [Preference, string][]).map(([k, t]) => (
+            <span className="m">Prioritise</span>
+            <div className="seg" role="radiogroup" aria-label="What to prioritise">
+              {([["fewest", "Fewest changes"], ["budget", "Lowest cost"], ["scope", `Most ${brief.format}s`]] as [Preference, string][]).map(([k, t]) => (
                 <button key={k} role="radio" aria-checked={s.preference === k} className={s.preference === k ? "on" : ""} onClick={() => patch({ preference: k })}>{t}</button>
               ))}
             </div>
           </div>
-          <button className="link m" onClick={() => patch({ limits: limitsOf(brief) })}>Restore the brief's limits</button>
+          <button className="link m" onClick={() => patch({ limits: limitsOf(brief) })}>Reset limits</button>
         </div>
 
         <div className="orig">
-          <p className="m label-s">Original offer · version {base.version}</p>
+          <p className="m label-s">Our offer (v{base.version})</p>
           <TermsList t={base.terms} format={brief.format} />
         </div>
         <div className="conds">
-          <p className="m label-s">{first}’s conditions · creator-stated</p>
+          <p className="m label-s">{first} asked for</p>
           <ul>
-            {r.packages.map((p, i) => <li key={i}><strong>Package {String.fromCharCode(65 + i)}:</strong> “{p.evidence.map((e) => e.quote).join(" … ")}”</li>)}
-            {r.creator_max_exclusivity_days !== null && <li><strong>Exclusivity:</strong> at most {r.creator_max_exclusivity_days} days</li>}
-            {r.questions.map((q) => <li key={q.text}><strong>Asks:</strong> “{q.text}”</li>)}
+            {r.packages.map((p, i) => <li key={i}><strong>Option {String.fromCharCode(65 + i)}:</strong> “{p.evidence.map((e) => e.quote).join(" … ")}”</li>)}
+            {r.creator_max_exclusivity_days !== null && <li><strong>Exclusivity:</strong> max {r.creator_max_exclusivity_days} days</li>}
+            {r.questions.map((q) => <li key={q.text}><strong>Question:</strong> “{q.text}”</li>)}
           </ul>
         </div>
       </section>
@@ -152,7 +152,7 @@ export function FindMyYes() {
       <section className="col wide" aria-live="polite">
         {solveErr && (
           <div className="notice warn" role="alert">
-            <span>Couldn’t recheck the packages{res ? "; showing the last result" : ""}.</span>
+            <span>Couldn’t update the options{res ? "; showing the last result" : ""}.</span>
             <button className="btn o sm" onClick={() => setAttempt((n) => n + 1)}>Retry</button>
           </div>
         )}
@@ -162,58 +162,58 @@ export function FindMyYes() {
             <article key={o.id} className={`pkg ${o.feasible ? "ok" : "no"} ${res.recommended === o.id ? "rec" : ""} ${chosen && JSON.stringify(chosen) === JSON.stringify(o.terms) ? "chosen" : ""}`}>
               <header>
                 <p className="b">{o.name}.</p>
-                <span className="tag src">{o.source === "creator" ? `Stated by ${first}` : "System suggestion"}</span>
-                {res.recommended === o.id && <span className="tag rec">Recommended</span>}
+                <span className="tag src">{o.source === "creator" ? `${first}’s option` : "Our suggestion"}</span>
+                {res.recommended === o.id && <span className="tag rec">Best fit</span>}
               </header>
               <TermsList t={o.terms} changed={o.changed} format={brief.format} />
-              <p className="sum">{o.feasible ? "✓ Works for both sides." : "✗ Doesn't fit."} {mask(o.summary)}.</p>
-              {o.feasible && o.headroom_cents !== null && <p className="m">Headroom: <Private who="Brand only">{money(o.headroom_cents)}</Private></p>}
+              <p className="sum">{o.feasible ? "✓ Works." : "✗ Doesn’t work."} {mask(o.summary)}.</p>
+              {o.feasible && o.headroom_cents !== null && <p className="m">Under budget by: <Private who="Brand only">{money(o.headroom_cents)}</Private></p>}
               {o.violations.map((v) => <p key={v} className="viol">{mask(v)}</p>)}
               {o.unknowns.map((v) => <p key={v} className="hint">{v}</p>)}
-              <p className="m">{o.changed.length} changed: {o.changed.map((k) => TERM_ROWS.find((t) => t.key === k)?.label.toLowerCase()).join(", ")}</p>
-              {o.feasible && <Btn kind={res.recommended === o.id ? "k" : "o"} onClick={() => choose(o)}>Use {o.name} <Arrow /></Btn>}
+              <p className="m">Changes: {o.changed.map((k) => TERM_ROWS.find((t) => t.key === k)?.label.toLowerCase()).join(", ")}</p>
+              {o.feasible && <Btn kind={res.recommended === o.id ? "k" : "o"} onClick={() => choose(o)}>Choose {o.name} <Arrow /></Btn>}
             </article>
           ))}
         </div>
 
         {res?.no_deal && (
           <div className="nodeal">
-            <p className="m label-s">No feasible package</p>
+            <p className="m label-s">No option works yet</p>
             <ul>{res.conflicts.map((x) => <li key={x}>{mask(x)}</li>)}</ul>
-            {res.suggestions.length > 0 && <p className="m label-s">Possible ways forward · not offered by {first}</p>}
+            {res.suggestions.length > 0 && <p className="m label-s">Ways to get to yes</p>}
             <ul className="sugg">
               {res.suggestions.map((g) => (
                 <li key={g.text}>
                   <span className={`tag who-${g.who_decides}`}>{g.who_decides === "brand" ? "Brand decides" : g.who_decides === "creator" ? `${first} decides` : "You decide"}</span> {mask(g.text)}
-                  {g.who_decides === "brand" && g.text.includes("raise the ceiling") && (() => {
+                  {g.who_decides === "brand" && g.text.includes("raise the budget") && (() => {
                     const m = g.text.match(/\$([\d,]+)/);
                     const amt = m ? Number(m[1].replaceAll(",", "")) * 100 : 0;
-                    return <button className="btn o sm" onClick={() => askBrand(amt)}>Ask the brand (simulated)</button>;
+                    return <button className="btn o sm" onClick={() => askBrand(amt)}>Ask brand</button>;
                   })()}
                 </li>
               ))}
             </ul>
-            {s.approvals.some((a) => a.status === "open") && <p className="hint">Approval request open: switch to the brand profile to answer it.</p>}
+            {s.approvals.some((a) => a.status === "open") && <p className="hint">Request sent to the brand. View as Halden Athletic to answer it.</p>}
           </div>
         )}
 
         {draft && chosen && (
           <div className={`draft ${draft.blocked ? "blocked" : ""}`}>
-            <p className="m">Draft for your review · checked for private numbers</p>
+            <p className="m">Message to {first} (draft)</p>
             <p className="dtext">{draft.text}</p>
             {draft.unanswered.length > 0 && <p className="hint">Needs the brand: {draft.unanswered.join("; ")}</p>}
             {draft.blocked ? <p className="hint err">{draft.block_reasons.join(" ")}</p> : pending && JSON.stringify(sentVersion?.terms) === JSON.stringify(chosen) ? (
               <div className="pending">
                 <p className="status st-awaiting_creator">{deal.label}</p>
-                <p>Version {sentVersion?.version} stays pending until {first} explicitly accepts that exact version.</p>
-                <button className="btn o" onClick={() => patch({ role: "creator" })}>See what {first} receives <Arrow /></button>
+                <p>Nothing is agreed until {first} accepts v{sentVersion?.version}.</p>
+                <button className="btn o" onClick={() => patch({ role: "creator" })}>View as {first} <Arrow /></button>
               </div>
             ) : (
-              <Btn kind="r" onClick={approve}>Approve &amp; send version {(cur.version ?? 1) + 1} (simulated) <Arrow /></Btn>
+              <Btn kind="r" onClick={approve}>Send new offer (v{(cur.version ?? 1) + 1}) <Arrow /></Btn>
             )}
           </div>
         )}
-        {deal?.deal.status === "confirmed" && <p className="status st-confirmed big">{deal.label}. {first} accepted this exact version.</p>}
+        {deal?.deal.status === "confirmed" && <p className="status st-confirmed big">{deal.label}.</p>}
       </section>
     </div>
   );

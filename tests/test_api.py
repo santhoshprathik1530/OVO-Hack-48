@@ -21,7 +21,7 @@ def test_maya_demo_through_api():
     lim = dict(brief["limits"], ceiling_cents=320000, min_deliverables=3)
     s = c.post("/api/solve", json={"offer": brief["offer"], "limits": lim, "reading": reading,
                                    "creator_limits": {"max_exclusivity_days": 30}, "creator_name": "Maya"}).json()
-    assert s["no_deal"] and "$300 above" in s["explanation"]
+    assert s["no_deal"] and "$300 over" in s["explanation"]
 
     lim["min_deliverables"] = 2
     s = c.post("/api/solve", json={"offer": brief["offer"], "limits": lim, "reading": reading}).json()
@@ -34,7 +34,7 @@ def test_maya_demo_through_api():
     deal = c.post("/api/deal/reply", json={"deal": deal["deal"], "reading": reading, "reply_version": 1}).json()
     deal = c.post("/api/deal/draft", json={"deal": deal["deal"], "terms": chosen["terms"]}).json()
     deal = c.post("/api/deal/approve", json={"deal": deal["deal"]}).json()
-    assert deal["label"] == "Awaiting Maya's confirmation" and deal["who_acts"] == "creator"
+    assert deal["label"] == "Waiting for Maya to confirm" and deal["who_acts"] == "creator"
     deal = c.post("/api/deal/accept", json={"deal": deal["deal"], "version": 2}).json()
     assert deal["deal"]["status"] == "confirmed"
 

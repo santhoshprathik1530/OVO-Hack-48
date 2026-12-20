@@ -36,11 +36,11 @@ def check(brief: Brief, creator: Creator, offer: Terms | None = None, limits: Br
     # Exclusivity: unavoidable conflict vs negotiable gap.
     cmax = creator.max_exclusivity_days
     if cmax is None:
-        out.flags.append("Exclusivity limit unknown; confirm with the creator.")
+        out.flags.append("Exclusivity limit not known yet.")
     elif limits.min_exclusivity_days is not None and cmax < limits.min_exclusivity_days:
         out.exclusions.append(f"Accepts at most {cmax} days of exclusivity; the brand needs at least {limits.min_exclusivity_days}.")
     elif offer.exclusivity_days is not None and cmax < offer.exclusivity_days:
-        out.flags.append(f"Exclusivity: offer is {offer.exclusivity_days} days, creator accepts up to {cmax}. Negotiable.")
+        out.flags.append(f"Takes max {cmax} days exclusivity (offer: {offer.exclusivity_days}).")
 
     # Usage rights.
     if offer.usage and offer.usage not in creator.usage_ok:
@@ -63,7 +63,7 @@ def check(brief: Brief, creator: Creator, offer: Terms | None = None, limits: Br
     per = creator.floor_per_deliverable_cents
     qty = offer.deliverables
     if per is None or qty is None:
-        out.flags.append("Creator's rate unknown; price to be confirmed.")
+        out.flags.append("Rate not known yet.")
     else:
         floor = per * qty
         out.floor_for_offer_cents = floor
@@ -71,9 +71,9 @@ def check(brief: Brief, creator: Creator, offer: Terms | None = None, limits: Br
         if ceiling is not None and floor > ceiling:
             min_q = limits.min_deliverables
             if min_q is not None and min_q < qty and per * min_q <= ceiling:
-                out.flags.append(f"Rate fits the ceiling only at {number_word(min_q)} {plural(min_q, fmt_name)}.")
+                out.flags.append(f"Fits the budget only at {number_word(min_q)} {plural(min_q, fmt_name)}.")
             else:
-                out.exclusions.append(f"Rate for {number_word(qty)} {plural(qty, fmt_name)} is above the approved ceiling.")
+                out.exclusions.append(f"Rate for {number_word(qty)} {plural(qty, fmt_name)} is over the brand's budget.")
         elif offer.fee_cents is not None and floor > offer.fee_cents:
             out.gap_cents = floor - offer.fee_cents
             out.flags.append(f"Gap to negotiate: rate is {fmt_money(out.gap_cents)} above the opening fee, within the ceiling.")

@@ -19,7 +19,7 @@ function Profile({ c, onChange }: { c: Creator; onChange: (c: Creator) => void }
       <label className="field"><span className="m">State (US)</span><input value={c.state} maxLength={2} onChange={(e) => set("state", e.target.value.toUpperCase())} /></label>
       <label className="field"><span className="m">Niches</span><input value={c.niches.join(", ")} onChange={(e) => set("niches", list(e.target.value))} /></label>
       <label className="field"><span className="m">Platforms</span><input value={c.platforms.join(", ")} onChange={(e) => set("platforms", list(e.target.value))} /></label>
-      <label className="field"><span className="m">Rate floor per Reel · private to you and OVO</span>
+      <label className="field"><span className="m">Your minimum per Reel (private)</span>
         <input inputMode="decimal" value={c.floor_per_deliverable_cents !== null ? c.floor_per_deliverable_cents / 100 : ""} placeholder="Unknown"
                onChange={(e) => set("floor_per_deliverable_cents", e.target.value ? Math.round(Number(e.target.value) * 100) : null)} /></label>
       <label className="field"><span className="m">Most exclusivity you accept (days)</span>
@@ -68,10 +68,10 @@ export function CreatorHome() {
     <div className="screen creator">
       <section className="col">
         <Kicker n="01">Your profile</Kicker>
-        <Head sub="What OVO holds about you. Your rate floor stays between you and your manager. Brands never see it.">{me.name}.</Head>
+        <Head sub="Your minimum rate is private. Brands never see it.">{me.name}.</Head>
         <Profile c={me} onChange={updateCreator} />
-        <Kicker n="03">What Matchpoint remembers</Kicker>
-        <p className="hint">Only limits you stated in your own words and deals you confirmed. A counteroffer is never saved as your rate. Each fact expires, and you can delete it now.</p>
+        <Kicker n="3">Saved about you</Kicker>
+        <p className="hint">Only limits you stated and deals you agreed. Each expires; delete any time.</p>
         {mine.length === 0 ? <p className="empty">Nothing remembered yet.</p> : (
           <ul className="memory">
             {mine.map((m) => (
@@ -88,7 +88,7 @@ export function CreatorHome() {
 
       <section className="col wide">
         <Kicker n="02">Offers</Kicker>
-        <Head sub="Only the version marked current can be accepted. If a term changes, you'll be asked again.">{brief.brand}.</Head>
+        <Head sub="You can accept the current offer only.">{brief.brand}.</Head>
         {!d && <p>No offers yet.</p>}
         <ol className="versions">
           {versions.map((v) => {
@@ -99,7 +99,7 @@ export function CreatorHome() {
                 <header>
                   <p className="b">Version {v.version}.</p>
                   <span className="m">{v.note}</span>
-                  {confirmed ? <span className="tag label-yes">You accepted this</span> : isCur ? <span className="tag">Current</span> : <span className="tag minor">Replaced by a newer version</span>}
+                  {confirmed ? <span className="tag label-yes">You accepted this</span> : isCur ? <span className="tag">Current</span> : <span className="tag minor">Replaced</span>}
                 </header>
                 <dl className="tl">
                   {TERM_ROWS.map((r) => <div key={r.key}><dt className="m">{r.label}</dt><dd>{termValue(v.terms, r.key, brief.format)}</dd></div>)}
@@ -115,13 +115,13 @@ export function CreatorHome() {
         </ol>
         {current && d?.status !== "confirmed" && (
           <div className="compose">
-            <label className="field"><span className="m">Reply to version {current.version}: counter or ask a question</span>
+            <label className="field"><span className="m">Reply to offer v{current.version}</span>
               <textarea rows={3} maxLength={1500} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Could we do 45 days of exclusivity instead?" /></label>
             <div className="row">
-              <Btn kind="k" disabled={!text.trim()} onClick={() => send("Counter")}>Send as counteroffer <Arrow /></Btn>
-              <Btn kind="o" disabled={!text.trim()} onClick={() => send("Question")}>Send as question</Btn>
+              <Btn kind="k" disabled={!text.trim()} onClick={() => send("Counter")}>Send counter <Arrow /></Btn>
+              <Btn kind="o" disabled={!text.trim()} onClick={() => send("Question")}>Ask a question</Btn>
             </div>
-            <p className="hint">Your message goes to your OVO manager's inbox. Nothing is agreed until you accept a version.</p>
+            <p className="hint">Goes to your OVO manager.</p>
           </div>
         )}
       </section>
