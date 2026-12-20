@@ -3,7 +3,7 @@ import { ApiError } from "../api";
 import { useApp } from "../store";
 import type { Draft, Label, Reading, Terms } from "../types";
 import { TERM_ROWS, termValue, usage } from "../format";
-import { Arrow, Btn, Head, Highlight, Kicker, LABEL, LabelTag, SourceTag, TrustTag } from "../components/ui";
+import { Arrow, Btn, Head, Highlight, Kicker, LabelTag, SourceTag, TrustTag } from "../components/ui";
 import { DealDone } from "../components/guide";
 import { creatorStatus } from "../components/status";
 import { FillSpot } from "../components/campaign";
@@ -60,7 +60,6 @@ export function ReplyScreen() {
   const [typed, setTyped] = useState("");
   const [failed, setFailed] = useState<{ text: string; version: number; msg: string } | null>(null);
   const [fixing, setFixing] = useState<Label | null>(null);
-  const [how, setHow] = useState(false);
   if (!brief || !s.kit) return null;
   const cid = s.creatorId;
   const c = creator(cid)!;
@@ -88,7 +87,6 @@ export function ReplyScreen() {
     if (!cur) return;
     setFailed(null);
     setFixing(null);
-    setHow(false);
     await run(`Reading ${first}’s reply`, async () => {
       try {
         await readReply(cid, text, version);
@@ -112,7 +110,7 @@ export function ReplyScreen() {
       <section className="col">
         <div className="who-row">
           <Kicker>Reply</Kicker>
-          <select value={cid} onChange={(e) => { patch({ creatorId: e.target.value }); setHow(false); setFixing(null); }} aria-label="Creator">
+          <select value={cid} onChange={(e) => { patch({ creatorId: e.target.value }); setFixing(null); }} aria-label="Creator">
             {threads.map((t) => <option key={t.id} value={t.id}>{t.name} · {creatorStatus(s, t.id)[0]}</option>)}
           </select>
         </div>
@@ -154,8 +152,7 @@ export function ReplyScreen() {
             )}
             <p className="gist b">{summary(r, first, saved.replyVersion, confirmed)}</p>
             <Highlight text={saved.text} spans={r.evidence} conflicts={r.conflicts} ignoredFrom={r.ignored_from} />
-            <Checks r={r} replyVersion={saved.replyVersion} current={cur?.version ?? null} first={first} open={how} onToggle={() => setHow((h) => !h)} />
-            {how && <Audit r={r} replyVersion={saved.replyVersion} current={cur?.version ?? null} />}
+            <Checks r={r} replyVersion={saved.replyVersion} current={cur?.version ?? null} />
 
             {changes.length > 0 && (
               <div className="changes">
@@ -240,49 +237,12 @@ function DraftBox({ draft, first, onSend }: { draft: Draft; first: string; onSen
 
 const AS: Record<Label, string> = { Yes: "a yes", No: "a no", Counteroffer: "a counteroffer", Question: "a question", Unclear: "unclear" };
 
-/** One line: did the code checks back Claude's reading? The full panel opens on request. */
-function Checks({ r, replyVersion, current, first, open, onToggle }: { r: Reading; replyVersion: number; current: number | null; first: string; open: boolean; onToggle: () => void }) {
+/** Shown only when a code check overrules Claude's reading or needs a person: a yes to an old offer, or a failed check. */
+function Checks({ r, replyVersion, current }: { r: Reading; replyVersion: number; current: number | null }) {
   if (!r.ai_label) return null;
-  const quotes = `${r.evidence.length} ${r.evidence.length === 1 ? "quote" : "quotes"} found word for word`;
-  let kind = "ok", text: string;
+  let kind: string, text: string;
   if (r.stale) { kind = "bad"; text = `Claude read this as ${AS[r.ai_label]}, but it answers offer v${replyVersion} and the current offer is v${current}. Not counted.`; }
   else if (r.trust !== "sure") { kind = "warn"; text = `Claude read this as ${AS[r.ai_label]}, but a check didn’t pass: ${r.trust_reasons[0] ?? "please check"} ${r.trust === "needs_human" ? "You decide." : "Check it."}`; }
-  else text = `Checked by code: ${quotes}, numbers match the message, answers offer v${replyVersion}.`;
-  return (
-    <p className={`checks ${kind}`}>
-      <span aria-hidden>{kind === "ok" ? "✓" : kind === "bad" ? "✗" : "!"}</span> <span>{text}</span>{" "}
-      <button className="link m" onClick={onToggle} aria-expanded={open}>{open ? "Hide details" : `How ${first}’s reply was read`}</button>
-    </p>
-  );
-}
-
-// What the model would do with its own label, and what Matchpoint does after the checks.
-const ACT: Record<Label, string> = {
-  Yes: "count it as a yes", No: "close the thread", Counteroffer: "open a negotiation",
-  Question: "answer the question", Unclear: "ask what they meant",
-};
-
-/** Claude's reading, then each code check, then the result: where the checks overrule the model, it shows. */
-function Audit({ r, replyVersion, current }: { r: Reading; replyVersion: number; current: number | null }) {
-  if (!r.ai_label) return null;
-  const changed = r.ai_label !== r.label || r.trust !== "sure";
-  const numbers = r.packages.length > 0 || Object.values(r.global_changes ?? {}).some((v) => v != null);
-  const result = r.stale ? `ask for a yes to v${current}` : r.trust === "needs_human" ? "wait for you" : r.trust === "please_check" ? `${ACT[r.label]}, after you check` : ACT[r.label];
-  return (
-    <div className={`audit ${changed ? "overruled" : ""}`}>
-      <p className="m label-s">Claude’s reading, then the code checks</p>
-      <ol>
-        <li><span className="m k">Claude</span> <span>{LABEL[r.ai_label]}. On its own, it would {ACT[r.ai_label]}.</span></li>
-        <li><span className="m k">Quotes</span> <span>{r.evidence.length} found word for word in the message{r.dropped_quotes.length > 0 ? `; ${r.dropped_quotes.length} rejected: ${r.dropped_quotes.map((q) => `“${q}”`).join(", ")}` : ""}.</span></li>
-        {numbers && <li><span className="m k">Numbers</span> <span>Every price, count and day re-read from those quotes.</span></li>}
-        <li><span className="m k">Version</span> <span>{r.stale ? `Answers v${replyVersion}; the current offer is v${current}. Not counted.` : `Answers offer v${replyVersion}.`}</span></li>
-        {r.trust_reasons.filter((x) => !x.startsWith("This yes answers version")).map((x) => <li key={x}><span className="m k">Check</span> <span>{x}</span></li>)}
-        <li className="res"><span className="m k">Result</span> <span><strong>{LABEL[r.label]}</strong>, {r.trust === "sure" ? "clear" : r.trust === "please_check" ? "check this" : "you decide"}: Matchpoint will {result}.</span></li>
-      </ol>
-      <details className="json">
-        <summary className="m">The reading as JSON (what the API returns)</summary>
-        <pre>{JSON.stringify(r, null, 2)}</pre>
-      </details>
-    </div>
-  );
+  else return null;
+  return <p className={`checks ${kind}`}><span aria-hidden>{kind === "bad" ? "✗" : "!"}</span> <span>{text}</span></p>;
 }

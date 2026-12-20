@@ -62,14 +62,14 @@ export function BrandHome() {
         )}
         {s.posted && <>
         <Kicker>Approvals</Kicker>
-        <Head sub="Requests to go over your budget or limits.">{open.length ? `${open.length} to review.` : "Nothing to review."}</Head>
+        <Head sub="Requests and notices about your budget or limits.">{open.length ? `${open.length} to review.` : "Nothing to review."}</Head>
         <ul className="approvals">
           {s.approvals.map((a) => (
             <li key={a.id} className={a.status}>
               <p>{a.text}</p>
               {a.status === "open" ? (
                 <div className="row"><Btn kind="k" onClick={() => decide(a.id, true)}>Approve</Btn><Btn kind="o" onClick={() => decide(a.id, false)}>Decline</Btn></div>
-              ) : <p className="m">{a.status}</p>}
+              ) : <p className="m">{a.status === "noted" ? "For your information" : a.status}</p>}
             </li>
           ))}
         </ul>

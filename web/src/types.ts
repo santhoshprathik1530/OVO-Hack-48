@@ -78,7 +78,7 @@ export interface Deal {
 export interface DealOut { deal: Deal; label: string; who_acts: string; }
 
 export interface InboxReply { id: string; creator_id: string; text: string; offer_version: number; from_creator_view: boolean; }
-export interface Approval { id: string; creator_id: string; text: string; kind: "raise_ceiling" | "fewer_creators"; amount_cents: number; status: "open" | "approved" | "declined"; }
+export interface Approval { id: string; creator_id: string; text: string; kind: "raise_ceiling" | "fewer_creators" | "notice"; amount_cents: number; status: "open" | "approved" | "declined" | "noted"; }
 
 export interface Pick { creator_id: string; rank: number; score: number; expected_cents: number; reason: string; flags: string[]; }
 export interface Lineup {

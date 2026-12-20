@@ -33,17 +33,22 @@ function LimitsBox({ open, onToggle }: { open: boolean; onToggle: (o: boolean) =
   const dirty = toCents(ceil) !== limits.ceiling_cents || toInt(minN) !== limits.min_deliverables || toInt(minX) !== limits.min_exclusivity_days;
   const apply = () => patch({ limits: { ...limits, ceiling_cents: toCents(ceil), min_deliverables: toInt(minN), min_exclusivity_days: toInt(minX) } });
   const changed = JSON.stringify(limits) !== JSON.stringify(limitsOf(brief));
+  const step = (v: string, set: (x: string) => void, by: number) => set(String(Math.max(0, (Number(v) || 0) + by)));
+  const pm = (v: string, set: (x: string) => void, by: number, what: string) => ({
+    minus: <button type="button" className="step-btn" aria-label={`Lower ${what}`} onClick={() => step(v, set, -by)}>−</button>,
+    plus: <button type="button" className="step-btn" aria-label={`Raise ${what}`} onClick={() => step(v, set, by)}>+</button> });
+  const f = pm(ceil, setCeil, 100, "max fee"), n = pm(minN, setMinN, 1, `minimum ${brief.format}s`), x = pm(minX, setMinX, 15, "minimum exclusivity");
   return (
     <details className="limits" open={open} onToggle={(e) => onToggle(e.currentTarget.open)}>
       <summary><span className="b">Brand’s limits</span> <span className="m">{changed ? "changed for this deal · " : ""}private · edit to see other offers</span></summary>
       <div className="limits-in">
         <label className="field"><span className="m">Max fee per creator</span>
-          <Private who="Brand only"><span className="num-in"><span className="affix">$</span>
-            <input aria-label="Max fee per creator" inputMode="decimal" value={s.screenShare ? "" : ceil} onChange={(e) => setCeil(e.target.value)} onKeyDown={(e) => e.key === "Enter" && apply()} /></span></Private></label>
+          <span className="stepped">{f.minus}<Private who="Brand only"><span className="num-in"><span className="affix">$</span>
+            <input aria-label="Max fee per creator" inputMode="decimal" value={s.screenShare ? "" : ceil} onChange={(e) => setCeil(e.target.value)} onKeyDown={(e) => e.key === "Enter" && apply()} /></span></Private>{f.plus}</span></label>
         <label className="field"><span className="m">Min. {brief.format}s</span>
-          <span className="num-in"><input aria-label={`Minimum ${brief.format}s`} inputMode="numeric" value={minN} onChange={(e) => setMinN(e.target.value)} onKeyDown={(e) => e.key === "Enter" && apply()} /></span></label>
+          <span className="stepped">{n.minus}<span className="num-in"><input aria-label={`Minimum ${brief.format}s`} inputMode="numeric" value={minN} onChange={(e) => setMinN(e.target.value)} onKeyDown={(e) => e.key === "Enter" && apply()} /></span>{n.plus}</span></label>
         <label className="field"><span className="m">Min. exclusivity</span>
-          <span className="num-in"><input aria-label="Minimum exclusivity days" inputMode="numeric" value={minX} onChange={(e) => setMinX(e.target.value)} onKeyDown={(e) => e.key === "Enter" && apply()} /><span className="affix">days</span></span></label>
+          <span className="stepped">{x.minus}<span className="num-in"><input aria-label="Minimum exclusivity days" inputMode="numeric" value={minX} onChange={(e) => setMinX(e.target.value)} onKeyDown={(e) => e.key === "Enter" && apply()} /><span className="affix">days</span></span>{x.plus}</span></label>
         <div className="row">
           <Btn kind="k" disabled={!dirty} onClick={apply}>Update offers <Arrow /></Btn>
           {changed && <button className="link m" onClick={() => patch({ limits: limitsOf(brief) })}>Back to the brief’s limits</button>}
@@ -104,6 +109,10 @@ export function Offers() {
       let d = await api.deal("draft", { deal: deal.deal, terms: chosen });
       d = await api.deal("approve", { deal: d.deal });
       setDeal(cid, d);
+      const over = briefMax !== null && chosen.fee_cents !== null ? chosen.fee_cents - briefMax : 0;
+      const total = tot.agreed + tot.talks - (tot.keep[cid] ?? 0) + (chosen.fee_cents ?? 0);
+      if (over > 0) patch((p) => ({ approvals: [...p.approvals, { id: `ap_${Date.now()}`, creator_id: cid, kind: "notice", amount_cents: over, status: "noted",
+        text: `${c!.name}’s offer v${d.deal.versions.length} is ${money(chosen.fee_cents)}, ${money(over)} over your ${money(briefMax)} per-creator max. The campaign total is ${money(total)}${tot.budget !== null ? `, inside your ${money(tot.budget)} budget` : ""}.` }] }));
       patch((p) => ({ log: [...p.log, `Version ${d.deal.versions.length} sent to ${c!.name} (simulated). Awaiting the creator’s confirmation.`],
                       inbox: d.deal.versions.length === 2 && p.kit ? [...p.inbox, ...crossedReply(p.kit, cid, p.inbox)] : p.inbox }));
     });
@@ -123,6 +132,10 @@ export function Offers() {
   const unworkable = res?.no_deal ? others : others.filter((o) => !o.feasible);
   const isChosen = (o: Option) => !!chosen && JSON.stringify(chosen) === JSON.stringify(o.terms);
   const tot = campaignTotals(s, brief);
+  const briefMax = brief.limits.ceiling_cents;
+  const totalWith = (o: Option) => tot.agreed + tot.talks - (tot.keep[cid] ?? 0) + (o.terms.fee_cents ?? 0);
+  const overMax = (o: Option) => (briefMax !== null && o.terms.fee_cents !== null && o.terms.fee_cents > briefMax ? o.terms.fee_cents - briefMax : 0);
+  const overBudget = (o: Option) => (tot.budget !== null ? Math.max(0, totalWith(o) - tot.budget) : 0);
 
   const card = (o: Option, best = false) => (
     <article key={o.id} className={`pkg ${o.feasible ? "ok" : "no"} ${best ? "rec top" : ""} ${isChosen(o) ? "chosen" : ""}`}>
@@ -135,13 +148,17 @@ export function Offers() {
       <TermsList t={o.terms} changed={o.changed} format={brief.format} />
       <p className="sum">{o.feasible ? "✓ Works for the brand." : "✗ Doesn’t work."} {mask(o.summary)}.</p>
       {(o.notes ?? []).map((n) => <p key={n} className="note-adj">{n}</p>)}
-      {o.feasible && o.headroom_cents !== null && <p className="m">Under the brand’s max by: <Private who="Brand only">{money(o.headroom_cents)}</Private></p>}
+      {o.feasible && o.headroom_cents !== null && !overMax(o) && <p className="m">Under the brand’s max by: <Private who="Brand only">{money(o.headroom_cents)}</Private></p>}
       {o.feasible && tot.budget !== null && o.terms.fee_cents !== null && (
         <p className="m campline">Campaign: <Private who="Brand only" quiet>{money(tot.agreed + tot.talks - (tot.keep[cid] ?? 0) + o.terms.fee_cents)}</Private> of <Private who="Brand only" quiet>{money(tot.budget)}</Private></p>
       )}
+      {o.feasible && overMax(o) > 0 && !overBudget(o) && (
+        <p className="note-adj">{money(overMax(o))} over {brief.brand}’s per-creator max of <Private who="Brand only" quiet>{money(briefMax)}</Private>, but the campaign stays inside its budget{tot.budget !== null ? <> of <Private who="Brand only" quiet>{money(tot.budget)}</Private></> : null}. {brief.brand} will be told when you send it.</p>
+      )}
+      {o.feasible && overBudget(o) > 0 && <p className="viol">Goes over the campaign budget by {money(overBudget(o))}. Lower the fee, or ask {brief.brand} to raise the budget.</p>}
       {o.violations.map((v) => <p key={v} className="viol">{mask(v)}</p>)}
       {o.unknowns.map((v) => <p key={v} className="hint">{v}</p>)}
-      {o.feasible && !isChosen(o) && !pending && <Btn kind={best ? "r" : "o"} onClick={() => choose(o)}>Choose {o.name} <Arrow /></Btn>}
+      {o.feasible && !overBudget(o) && !isChosen(o) && !pending && <Btn kind={best ? "r" : "o"} onClick={() => choose(o)}>Choose {o.name} <Arrow /></Btn>}
     </article>
   );
 
@@ -175,7 +192,7 @@ export function Offers() {
           <p className="m label-s">Offers that work for both sides ({workable.length})</p>
           <p className="explain">{mask(res.explanation)}</p>
           <div className="pkgs">{workable.map((o) => card(o, o === rec))}</div>
-          {workable.some(isChosen) && message}
+          {workable.some((o) => isChosen(o) && !overBudget(o)) && message}
         </>
       )}
       {res?.no_deal && (
