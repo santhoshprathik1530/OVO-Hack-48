@@ -130,7 +130,17 @@ What this says:
 - The code checks stop all three. The price is that some replies go to a person instead of being handled alone. When Matchpoint does act alone, it was right every time.
 - The first run was honest: the checks were written before it. It showed two general gaps, a fee written in words ("twelve hundred dollars") and refusing exclusivity outright ("not interested in exclusivity"). We fixed both in general form (any amount in words, any common way of refusing), not for those sentences. Because the fixes came from studying this set, the second row flatters it; `eval/fresh.json` (below) is the clean test.
 
-**Fresh set.** `eval/fresh.json` holds 40 messier replies (typos, emoji, slang, email threads with quoted history and signatures, amounts like "3 grand") written after the fixes and before any measurement on them. Like the held-out set, they were written for the project, not taken from real creators. Their results appear under **Test results** in the app once measured.
+**Fresh set.** `eval/fresh.json` holds 40 messier replies (typos, emoji, slang, email threads with quoted history and signatures, amounts like "3 grand"), written after the fixes and measured once, through the deployed app, with no changes afterwards.
+
+| Reader (fresh set) | Intent right | Acts without a human | Right when acting alone | False confirmations |
+|---|---|---|---|---|
+| Keyword rules | 52% | 48% (19 of 40) | 74% | 3 of 33 |
+| AI alone (no checks) | 95% | 100% (40 of 40) | 95% | 0 of 33 |
+| **Matchpoint (AI + code checks)** | 85% | 62% (25 of 40) | **100%** | **0 of 33** |
+
+On this set the AI alone made no false confirmation, and Matchpoint still never acted on a wrong reading. Matchpoint's lower intent score is the checks being careful: the six replies it labels differently from us all went to a person. Four are counters it could not pin to a checkable term: a creator who "can't film before Feb 10" (a date constraint, not a due date), one who wants to post on TikTok too (not one of the five terms), and two ways of refusing exclusivity the AI did not turn into a number ("Exclusivity is a no from me", "no to the 30 days of exclusivity"). The other two are yeses to an older offer version that the AI itself called unclear. We left these as found, to keep this set a clean test.
+
+Speed: a reply takes a median 1.8 seconds to read (slowest 3.4 s), about 3,100 tokens per call.
 
 **Shortlist:** 0 hard-rule violations in 285 picks (29 from the 24 kit creators, 256 from 1,000 randomly generated creators), re-checked by separate code. As a sanity check, removing the availability rule from the shortlist makes the checker report 144 violations.
 

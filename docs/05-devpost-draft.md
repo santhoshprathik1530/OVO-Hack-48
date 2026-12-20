@@ -28,7 +28,9 @@ Brands and creators each have their own view and edit their own information. Off
 
 ## Accomplishments
 - Zero hard-rule violations across 285 shortlist picks (including 1,000 random creators), checked by separate code.
-- On 45 held-out replies, the AI alone would have confirmed 3 deals the creator never agreed to (each a yes to an older offer version). With our code checks: 0. Matchpoint handles 71% of replies without a person and was right on every one of them. Keyword rules: 9 false confirmations.
+- On 45 held-out replies, the AI alone would have confirmed 3 deals the creator never agreed to (each a yes to an older offer version). With our code checks: 0. Keyword rules: 9.
+- On 40 fresh, messier replies measured once (email threads, slang, "3 grand"): 0 false confirmations, and every reply Matchpoint handled alone was read right. Anything it couldn't verify went to a person.
+- A reply is read in about 1.8 seconds.
 - The full demo works by keyboard and on a phone-sized screen.
 
 ## What we learned

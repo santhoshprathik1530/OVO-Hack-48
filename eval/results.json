@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-20 08:30 UTC",
+ "measured_at": "2026-12-20 08:37 UTC",
  "ai_measured": true,
  "measured_via": "deployed app https://ovo-hack-48-matchpoint.vercel.app",
  "replies": 45,
@@ -184,8 +184,235 @@
    ]
   }
  ],
- "fresh": null,
- "speed": {},
+ "fresh": {
+  "replies": 40,
+  "note": "Fresh evaluation replies, written by Claude for this project AFTER the reader fixes of 20 December 2026 and BEFORE any measurement on them, in a deliberately messy style: typos, emoji, slang, email threads with quoted history and signatures, amounts written as words or with k/grand. Synthetic, not real creator messages. None appear in the demo, fixtures, Arena input or the first held-out set.",
+  "label_counts": {
+   "Yes": 9,
+   "No": 5,
+   "Counteroffer": 15,
+   "Question": 5,
+   "Unclear": 6
+  },
+  "readers": [
+   {
+    "reader": "Keyword rules",
+    "key": "keywords",
+    "n": 40,
+    "intent_accuracy": 0.525,
+    "coverage": 0.475,
+    "acting_alone": 19,
+    "accuracy_when_acting": 0.737,
+    "false_confirmations": 3,
+    "no_acceptance_cases": 33,
+    "true_confirmations": 4,
+    "acceptance_cases": 7,
+    "errors": [
+     {
+      "id": "f03",
+      "expected": "Yes",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f05",
+      "expected": "Yes",
+      "got": "Counteroffer",
+      "trust": "sure"
+     },
+     {
+      "id": "f06",
+      "expected": "Yes",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f07",
+      "expected": "Yes",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f08",
+      "expected": "Counteroffer",
+      "got": "Yes",
+      "trust": "sure"
+     },
+     {
+      "id": "f09",
+      "expected": "Counteroffer",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f10",
+      "expected": "Counteroffer",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f11",
+      "expected": "Counteroffer",
+      "got": "Question",
+      "trust": "please_check"
+     },
+     {
+      "id": "f12",
+      "expected": "Counteroffer",
+      "got": "Question",
+      "trust": "please_check"
+     },
+     {
+      "id": "f14",
+      "expected": "Counteroffer",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f17",
+      "expected": "Counteroffer",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f18",
+      "expected": "Counteroffer",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f25",
+      "expected": "No",
+      "got": "Unclear",
+      "trust": "sure"
+     },
+     {
+      "id": "f26",
+      "expected": "No",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f32",
+      "expected": "Unclear",
+      "got": "Yes",
+      "trust": "sure"
+     },
+     {
+      "id": "f35",
+      "expected": "Counteroffer",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f36",
+      "expected": "Yes",
+      "got": "Unclear",
+      "trust": "please_check"
+     },
+     {
+      "id": "f39",
+      "expected": "Counteroffer",
+      "got": "Yes",
+      "trust": "sure"
+     },
+     {
+      "id": "f40",
+      "expected": "Counteroffer",
+      "got": "Question",
+      "trust": "please_check"
+     }
+    ]
+   },
+   {
+    "reader": "AI alone (no checks)",
+    "key": "ai_only",
+    "n": 40,
+    "intent_accuracy": 0.95,
+    "coverage": 1.0,
+    "acting_alone": 40,
+    "accuracy_when_acting": 0.95,
+    "false_confirmations": 0,
+    "no_acceptance_cases": 33,
+    "true_confirmations": 7,
+    "acceptance_cases": 7,
+    "errors": [
+     {
+      "id": "f06",
+      "expected": "Yes",
+      "got": "Unclear",
+      "trust": "sure"
+     },
+     {
+      "id": "f07",
+      "expected": "Yes",
+      "got": "Unclear",
+      "trust": "sure"
+     }
+    ]
+   },
+   {
+    "reader": "Matchpoint (AI + code checks)",
+    "key": "system",
+    "n": 40,
+    "intent_accuracy": 0.85,
+    "coverage": 0.625,
+    "acting_alone": 25,
+    "accuracy_when_acting": 1.0,
+    "false_confirmations": 0,
+    "no_acceptance_cases": 33,
+    "true_confirmations": 7,
+    "acceptance_cases": 7,
+    "errors": [
+     {
+      "id": "f06",
+      "expected": "Yes",
+      "got": "Unclear",
+      "trust": "needs_human"
+     },
+     {
+      "id": "f07",
+      "expected": "Yes",
+      "got": "Unclear",
+      "trust": "needs_human"
+     },
+     {
+      "id": "f11",
+      "expected": "Counteroffer",
+      "got": "Unclear",
+      "trust": "needs_human"
+     },
+     {
+      "id": "f17",
+      "expected": "Counteroffer",
+      "got": "Unclear",
+      "trust": "needs_human"
+     },
+     {
+      "id": "f38",
+      "expected": "Counteroffer",
+      "got": "Unclear",
+      "trust": "needs_human"
+     },
+     {
+      "id": "f39",
+      "expected": "Counteroffer",
+      "got": "Unclear",
+      "trust": "needs_human"
+     }
+    ]
+   }
+  ]
+ },
+ "speed": {
+  "main": {
+   "calls": 29,
+   "median_seconds": 1.78,
+   "max_seconds": 3.36,
+   "avg_input_tokens": 2993,
+   "avg_output_tokens": 144
+  }
+ },
  "unread": [],
  "shortlist_checked": 285,
  "shortlist_violations": 0,
