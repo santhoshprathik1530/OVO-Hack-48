@@ -41,6 +41,6 @@ Real inbox integration, contract generation from the confirmed version, and team
 Python, FastAPI, Pydantic, Anthropic API (Claude), React, TypeScript, Vite.
 
 ## Links
-- Demo: DEPLOY_URL
+- Demo: https://ovo-hack-48-matchpoint.vercel.app/
 - Code: REPO_URL
 - Video: VIDEO_URL
