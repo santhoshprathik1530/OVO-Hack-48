@@ -162,3 +162,12 @@ The held-out and fresh sets were written for the project (with Claude), not take
 ## AI use
 
 Claude reads creator replies in the running app. Claude Code was also used to build the prototype with the team.
+
+## Built by
+
+Built for OVO Hack 48, Track 2: get the creator's yes. The app's **Built by** page (in the footer) shows the same.
+
+| <img src="web/public/team/santhosh.jpg" width="96" alt="Santhosh Kasam"> | <img src="web/public/team/keta.jpg" width="96" alt="Keta Patel"> |
+|:---:|:---:|
+| **Santhosh Kasam** | **Keta Patel** |
+| [GitHub](https://github.com/santhoshprathik1530) · [LinkedIn](https://www.linkedin.com/in/kasamsanthoshprathik/) | [GitHub](https://github.com/keta2208) · [LinkedIn](https://www.linkedin.com/in/keta2002/) |
