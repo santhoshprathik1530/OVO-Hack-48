@@ -424,3 +424,10 @@ details.ignored .msg { opacity: .55; font-size: 14px; white-space: pre-wrap; }
 .done-card .summary { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .done-card .summary ol { margin: 6px 0 12px; padding-left: 20px; display: grid; gap: 4px; }
 .done-card .summary .hint { margin-top: 8px; }
+
+/* Built by */
+.team { list-style: none; margin: 24px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.team li { background: var(--card, #F6F4EE); border-top: 4px solid var(--red, #FF0031); padding: 20px 22px; }
+.team .name { font-size: 26px; margin: 0 0 10px; }
+.team .links { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; }
+@media (max-width: 640px) { .team { grid-template-columns: 1fr; } }

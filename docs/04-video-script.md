@@ -20,7 +20,7 @@ Four parts: the deck (0:00–0:40), the four user screens (0:40–1:25), the fea
 ### Slide 2 — The problem (0:10)
 > "A brand wants creators, and the talent manager sends the offer. But replies look like this: two prices, a new limit and a question. Sorting that out by hand across dozens of threads is slow, and risky: log a yes too early and you've promised the brand something the creator never agreed to."
 
-### Slide 3 — Who it makes happy (0:28)
+### Slide 3 — What Matchpoint does (0:28)
 > "Matchpoint picks the right creators for the budget, reads every reply, finds the offer both sides accept, and only counts a real yes. Let's see it."
 
 ---

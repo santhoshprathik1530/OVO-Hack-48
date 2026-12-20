@@ -8,6 +8,7 @@ import { FindMyYes } from "./screens/FindMyYes";
 import { BrandHome } from "./screens/BrandHome";
 import { CreatorHome } from "./screens/CreatorHome";
 import { Results } from "./screens/Results";
+import { BuiltBy } from "./screens/BuiltBy";
 import { WhoSees } from "./screens/WhoSees";
 import { NextStep, RoleBanner } from "./components/guide";
 import { BudgetBar } from "./components/campaign";
@@ -112,7 +113,7 @@ function CampaignBar() {
 
 export default function App() {
   const { s, ready, busy, error, setError, reset } = useApp();
-  const [drawer, setDrawer] = useState<"results" | "who" | null>(null);
+  const [drawer, setDrawer] = useState<"results" | "who" | "built" | null>(null);
 
   if (!ready || !s.kit) {
     return <main className="loading"><p className="b">Matchpoint.</p><p className="m">{error ?? "Loading the campaign…"}</p></main>;
@@ -121,7 +122,18 @@ export default function App() {
     <>
       <a className="skip" href="#main">Skip to content</a>
       <Header />
-      {!s.role ? <SignIn /> : (
+      {!s.role ? (
+        <>
+          <SignIn />
+          <footer className="foot">
+            <p className="m">Matchpoint · demo with made-up data · nothing is really sent</p>
+            <div className="links">
+              <button className="link m" onClick={() => setDrawer("results")}>Test results</button>
+              <button className="link m" onClick={() => setDrawer("built")}>Built by</button>
+            </div>
+          </footer>
+        </>
+      ) : (
         <main id="main" tabIndex={-1}>
           {s.role === "manager" && <CampaignBar />}
           {s.role === "manager" ? <NextStep /> : <RoleBanner />}
@@ -142,6 +154,7 @@ export default function App() {
             <div className="links">
               {s.role === "manager" && <button className="link m" onClick={() => setDrawer("who")}>Who sees what</button>}
               <button className="link m" onClick={() => setDrawer("results")}>Test results</button>
+              <button className="link m" onClick={() => setDrawer("built")}>Built by</button>
               <button className="link m" onClick={() => reset()}>Reset demo ↺</button>
             </div>
           </footer>
@@ -149,10 +162,10 @@ export default function App() {
       )}
       {busy && <div className="busy" role="status" aria-live="polite"><span className="dot" /> {busy}</div>}
       {drawer && (
-        <div className="drawer" role="dialog" aria-modal="true" aria-label={drawer === "who" ? "Who sees what" : "Measured results"}>
+        <div className="drawer" role="dialog" aria-modal="true" aria-label={drawer === "who" ? "Who sees what" : drawer === "built" ? "Built by" : "Measured results"}>
           <div className="drawer-in">
             <button className="btn o sm close" onClick={() => setDrawer(null)} autoFocus>Close</button>
-            {drawer === "results" ? <Results /> : <WhoSees />}
+            {drawer === "results" ? <Results /> : drawer === "built" ? <BuiltBy /> : <WhoSees />}
           </div>
         </div>
       )}
