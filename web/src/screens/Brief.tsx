@@ -58,6 +58,12 @@ export function BriefEditor({ brief, onChange, audience }: { brief: Brief; onCha
   );
 }
 
+/** Contacted creators first, grouped by outcome (agreed, in talks, declined), then the rest by fit. */
+function rosterOrder<T extends { creator_id: string; rank: number }>(rows: T[], kind: (id: string) => string, contacted: (id: string) => boolean): T[] {
+  const group = (id: string) => !contacted(id) ? 3 : kind(id) === "agreed" ? 0 : kind(id) === "declined" ? 2 : 1;
+  return [...rows].sort((a, b) => group(a.creator_id) - group(b.creator_id) || a.rank - b.rank);
+}
+
 export function BriefScreen() {
   const { s, brief, creator, run, updateBrief, patch, go, sendOffers, readAll, nudge, markNoReply } = useApp();
   const [sl, setSl] = useState<Shortlist | null>(null);
@@ -120,7 +126,7 @@ export function BriefScreen() {
         {readNote && <p className="hint err">{readNote}</p>}
         <div className="roster-head m" aria-hidden><span>#</span><span>Creator</span><span>Their min. rate · private</span><span>Status</span></div>
         <ol className="roster">
-          {sl?.eligible.map((r) => {
+          {sl && rosterOrder(sl.eligible, (id) => creatorStatus(s, id)[1], (id) => !!s.deals[id]).map((r, i) => {
             const c = creator(r.creator_id)!;
             const d = s.deals[c.id];
             const saved = s.memory.filter((m) => m.creator_id === c.id && !m.source.includes(brief.brand));  // from earlier campaigns
@@ -130,7 +136,7 @@ export function BriefScreen() {
             const first = c.name.split(" ")[0];
             return (
               <li key={c.id} className={c.id === s.creatorId && d ? "sel" : ""}>
-                <span className="m n">{pad(r.rank)}</span>
+                <span className="m n">{pad(i + 1)}</span>
                 <div className="who">
                   <p><span className="b name">{c.name}</span>
                     {!d && picks.has(c.id) && <span className="tag pick">Pick</span>}
