@@ -1,9 +1,8 @@
 import { Head, Kicker } from "../components/ui";
 
-// Add a LinkedIn address to show its link.
 const TEAM: { name: string; github: string; linkedin: string }[] = [
-  { name: "Santhosh Kasam", github: "santhoshprathik1530", linkedin: "" },
-  { name: "Keta Patel", github: "keta2208", linkedin: "" },
+  { name: "Santhosh Kasam", github: "santhoshprathik1530", linkedin: "https://www.linkedin.com/in/kasamsanthoshprathik/" },
+  { name: "Keta Patel", github: "keta2208", linkedin: "https://www.linkedin.com/in/keta2002/" },
 ];
 
 const REPO = "https://github.com/santhoshprathik1530/OVO-Hack-48";
