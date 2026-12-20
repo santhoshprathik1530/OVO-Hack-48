@@ -42,12 +42,65 @@ export function Results() {
           <p><strong>{res.shortlist_violations}</strong> hard-rule violations in {res.shortlist_checked} eligible picks, re-checked by separate code
             {res.shortlist_pools && <> ({Object.entries(res.shortlist_pools).map(([k, v]) => `${v.eligible_picks} from ${v.creators} ${k === "kit" ? "kit" : "randomly generated"} creators`).join(", ")})</>}.</p>
           {res.note && <p className="hint">{res.note}</p>}
+          <Caught readers={res.readers ?? []} />
         </>
       )}
+      <HowItWorks />
       <Kicker>Arena output</Kicker>
       {answers.length ? (
         <p><code>arena/answers.json</code>: {answers.length} records · {answers.filter((a) => a.reader === "unavailable").length} not read (AI unavailable) · labels: {Object.entries(answers.reduce<Record<string, number>>((m, a) => ({ ...m, [a.label]: (m[a.label] ?? 0) + 1 }), {})).map(([k, v]) => `${k} ${v}`).join(", ")}</p>
       ) : <p>Not generated yet.</p>}
+    </div>
+  );
+}
+
+/** What the code checks changed, worked out from the measured rows. */
+function Caught({ readers }: { readers: Row[] }) {
+  const ai = readers.find((r) => r.key === "ai_only" && r.n);
+  const sys = readers.find((r) => r.key === "system" && r.n);
+  if (!ai || !sys) return null;
+  const toPerson = sys.n - (sys.acting_alone ?? 0);
+  return (
+    <div className="caught">
+      <Kicker>What the checks change</Kicker>
+      <p>The AI alone would have confirmed <strong>{ai.false_confirmations}</strong> deal{ai.false_confirmations === 1 ? "" : "s"} the creator never agreed to.
+        With the code checks: <strong>{sys.false_confirmations}</strong>. The price: {toPerson} of {sys.n} replies go to a person instead of being handled alone.
+        When Matchpoint acts alone it was right {pct(sys.accuracy_when_acting)} of the time.</p>
+      <p className="hint">We wrote the checks before measuring and did not tune them on these replies.</p>
+    </div>
+  );
+}
+
+const READ_EXAMPLE = `curl -X POST https://ovo-hack-48-matchpoint.vercel.app/api/read \\
+  -H 'content-type: application/json' \\
+  -d '{"text": "Love it! Happy to do the three Reels for $3,000.",
+       "offer": {"fee_cents": 300000, "deliverables": 3, "usage_rights": "organic",
+                 "exclusivity_days": 60, "due_date": "2027-01-15"},
+       "reply_version": 1, "current_version": 2}'`;
+
+const READ_ANSWER = `"label": "Yes",
+"trust": "needs_human",
+"trust_reasons": ["This yes answers version 1; the current offer is version 2."],
+"evidence": [{"quote": "Happy to do the three Reels for $3,000.", "start": 9, "end": 48}],
+"next_action": "reconfirm_current_version"`;
+
+/** The pipeline, said plainly: the AI proposes, code verifies and decides. */
+function HowItWorks() {
+  return (
+    <div className="how">
+      <Kicker>How it works</Kicker>
+      <p className="b">The AI proposes. Code checks and decides.</p>
+      <ol>
+        <li><b>Read.</b> The AI labels the reply (yes, no, counter, question, unclear) and must quote the exact words behind every claim.</li>
+        <li><b>Check.</b> Code confirms each quote is really in the message, every number it read appears in the text, and a yes answers the current offer version. Anything that fails goes to a person.</li>
+        <li><b>Decide.</b> Code, not the AI, picks who to invite (it checks every possible group against the budget), tests counters against the brand’s private limits, and decides when a deal counts.</li>
+        <li><b>Learn.</b> Limits a creator states are saved with the quote and shape their next offer. The manager can correct any reading; corrections are logged.</li>
+      </ol>
+      <Kicker>Try the API</Kicker>
+      <p className="hint">A yes to an old offer version. The AI reads “Yes”; the code check stops it.</p>
+      <pre className="code">{READ_EXAMPLE}</pre>
+      <pre className="code out">{READ_ANSWER}</pre>
+      <p className="hint">Also: <code>POST /api/shortlist</code>, <code>POST /api/lineup</code> (best group for a budget), <code>POST /api/solve</code> (offers that work for both sides).</p>
     </div>
   );
 }
