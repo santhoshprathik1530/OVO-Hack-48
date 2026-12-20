@@ -43,15 +43,20 @@ export function FindMyYes() {
 
   useEffect(() => setCeilTxt(limits?.ceiling_cents != null ? String(limits.ceiling_cents / 100) : ""), [limits?.ceiling_cents]);
 
+  const [solveErr, setSolveErr] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!brief || !saved || !base || !c || !limits) return;
+    let live = true; // ignore answers to limits that have since changed
+    const call = () => api.solve(base!.terms, { ...brief.limits, ...limits }, saved.reading,
+      { max_exclusivity_days: c.max_exclusivity_days, usage_ok: c.usage_ok }, s.preference, brief.format, c.name.split(" ")[0]);
     const t = setTimeout(() => {
-      api.solve(base!.terms, { ...brief.limits, ...limits }, saved.reading,
-                { max_exclusivity_days: c.max_exclusivity_days, usage_ok: c.usage_ok }, s.preference, brief.format, c.name.split(" ")[0])
-        .then(setRes).catch(() => setRes(null));
+      call().catch(() => new Promise((r) => setTimeout(r, 600)).then(call))  // one quiet retry
+        .then((r) => { if (live) { setRes(r); setSolveErr(false); } })
+        .catch(() => { if (live) setSolveErr(true); });  // keep the last result on screen
     }, 60);
-    return () => clearTimeout(t);
-  }, [brief, saved, base?.version, c, limits?.ceiling_cents, limits?.min_deliverables, limits?.min_exclusivity_days, s.preference]);
+    return () => { live = false; clearTimeout(t); };
+  }, [brief, saved, base?.version, c, limits?.ceiling_cents, limits?.min_deliverables, limits?.min_exclusivity_days, s.preference, attempt]);
 
   const mask = useMask([base?.terms.fee_cents, ...(saved?.reading.packages.map((p) => p.terms.fee_cents) ?? []), ...(res?.options.map((o) => o.terms.fee_cents) ?? [])]);
   if (!brief || !c || !cur || !base || !limits) return null;
@@ -145,6 +150,12 @@ export function FindMyYes() {
       </section>
 
       <section className="col wide" aria-live="polite">
+        {solveErr && (
+          <div className="notice warn" role="alert">
+            <span>Couldn’t recheck the packages{res ? "; showing the last result" : ""}.</span>
+            <button className="btn o sm" onClick={() => setAttempt((n) => n + 1)}>Retry</button>
+          </div>
+        )}
         {res && <p className={`explain ${res.no_deal ? "bad" : ""}`}>{mask(res.explanation)}</p>}
         <div className="pkgs">
           {res?.options.map((o) => (
