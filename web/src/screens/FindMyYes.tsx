@@ -122,6 +122,8 @@ export function FindMyYes() {
 
   const rec = res?.options.find((o) => o.id === res.recommended && o.feasible) ?? null;
   const others = res?.options.filter((o) => o !== rec) ?? [];
+  const workable = rec ? [rec, ...others.filter((o) => o.feasible)] : [];
+  const unworkable = res?.no_deal ? others : others.filter((o) => !o.feasible);
   const isChosen = (o: Option) => !!chosen && JSON.stringify(chosen) === JSON.stringify(o.terms);
   const confirmed = deal?.deal.status === "confirmed";
   const tot = campaignTotals(s, brief);
@@ -132,6 +134,7 @@ export function FindMyYes() {
         <p className="b">{o.name}.</p>
         <span className="tag src">{o.source === "creator" ? `${first}’s option` : "Our suggestion"}</span>
         {big && <span className="tag rec">Best fit</span>}
+        {isChosen(o) && <span className="tag chosen">Chosen ✓</span>}
       </header>
       <TermsList t={o.terms} changed={o.changed} format={brief.format} />
       <p className="sum">{o.feasible ? "✓ Works for the brand." : "✗ Doesn’t work."} {mask(o.summary)}.</p>
@@ -141,7 +144,7 @@ export function FindMyYes() {
       )}
       {o.violations.map((v) => <p key={v} className="viol">{mask(v)}</p>)}
       {o.unknowns.map((v) => <p key={v} className="hint">{v}</p>)}
-      {o.feasible && !confirmed && !isChosen(o) && <Btn kind={big ? "r" : "o"} onClick={() => choose(o)}>{big ? `Use this offer` : `Use ${o.name}`} <Arrow /></Btn>}
+      {o.feasible && !confirmed && !isChosen(o) && <Btn kind={big ? "r" : "o"} onClick={() => choose(o)}>Choose {o.name} <Arrow /></Btn>}
     </article>
   );
 
@@ -157,7 +160,7 @@ export function FindMyYes() {
           <button className="btn o" onClick={() => patch({ role: "creator", me: cid })}>View as {first} <Arrow /></button>
         </div>
       ) : (
-        <Btn kind="r" onClick={approve}>Send to {first} (offer v{(cur.version ?? 1) + 1}) <Arrow /></Btn>
+        <Btn kind="r" onClick={approve}>Send offer v{(cur.version ?? 1) + 1} to {first} <Arrow /></Btn>
       )}
     </div>
   );
@@ -220,10 +223,10 @@ export function FindMyYes() {
 
         {!confirmed && res && !res.no_deal && rec && (
           <>
-            <p className="m label-s">Best offer to send</p>
+            <p className="m label-s">Offers that work for both sides ({workable.length})</p>
             <p className="explain">{mask(res.explanation)}</p>
-            {card(rec, true)}
-            {isChosen(rec) && message}
+            <div className="pkgs">{workable.map((o) => card(o, o === rec))}</div>
+            {workable.some(isChosen) && message}
           </>
         )}
 
@@ -248,12 +251,11 @@ export function FindMyYes() {
           </div>
         )}
 
-        {!confirmed && others.length > 0 && (
-          <details className="others" open={!!res?.no_deal || others.some(isChosen)}>
-            <summary className="m">{res?.no_deal ? `${first}’s options and why they don’t work` : `Other options (${others.length})`}</summary>
-            <div className="pkgs">{others.map((o) => card(o))}</div>
-            {others.some(isChosen) && message}
-          </details>
+        {!confirmed && unworkable.length > 0 && (
+          <div className="others">
+            <p className="m label-s">{res?.no_deal ? `${first}’s options and why they don’t work` : `Options that don’t work (${unworkable.length})`}</p>
+            <div className="pkgs">{unworkable.map((o) => card(o))}</div>
+          </div>
         )}
       </section>
     </div>

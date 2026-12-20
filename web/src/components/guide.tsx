@@ -89,7 +89,7 @@ export function NextStep() {
     }
     if (s.screen !== "yes") return <Banner kind="todo" lead="Next">{first} countered. Find a deal both sides accept.{s.screen !== "reply" && btn("Negotiate", () => go("yes"))}</Banner>;
     if (s.chosen[cid]) return <Banner kind="todo" lead="Next">Check the message, then send the new offer to {first}.</Banner>;
-    return <Banner kind="todo" lead="Next">Use the best option, or try “What if…?” to change the brand’s limits.</Banner>;
+    return <Banner kind="todo" lead="Next">Choose an offer to send (the best fit is marked), or try “What if…?” to change the brand’s limits.</Banner>;
   }
   const toReply = s.screen !== "reply" ? btn("Go to replies", () => go("reply")) : null;
   if (r.label === "Yes" && r.stale && s.drafts[cid]?.sent) {

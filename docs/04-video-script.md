@@ -68,7 +68,7 @@ Four parts: the deck (0:00–0:35), the user screens (0:35–0:55), one campaign
 > "Maya's reply is the one from our slide. The panel shows Claude's reading, then each code check: quotes found word for word, numbers re-read. I can correct any reading." *(shorter: drop the last sentence)*
 
 ### Scene 9 — Negotiate (2:00)
-**Click:** **Negotiate** → **Use this offer** → glance at the draft → **Send to Maya**.
+**Click:** **Negotiate** → point at Option A (*Best fit*) and Option B → **Choose Option A** → glance at the draft → **Send offer v2 to Maya**.
 > "Same price, one fewer Reel, inside the brand's private limits, and the draft never shows a private number. Any change makes a new version, and only a yes to it counts."
 
 ### Scene 10 — A yes that doesn't count (2:15)
