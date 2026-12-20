@@ -1,6 +1,7 @@
 {
- "measured_at": "2026-12-20 03:05 UTC",
- "ai_measured": false,
+ "measured_at": "2026-12-20 08:07 UTC",
+ "ai_measured": true,
+ "measured_via": "deployed app https://ovo-hack-48-matchpoint.vercel.app",
  "replies": 45,
  "team_replies": 0,
  "label_counts": {
@@ -143,14 +144,56 @@
   {
    "reader": "AI alone (no checks)",
    "key": "ai_only",
-   "n": 0,
-   "not_measured": "No API key or model configured in this run"
+   "n": 45,
+   "intent_accuracy": 0.978,
+   "coverage": 1.0,
+   "acting_alone": 45,
+   "accuracy_when_acting": 0.978,
+   "false_confirmations": 3,
+   "no_acceptance_cases": 37,
+   "true_confirmations": 8,
+   "acceptance_cases": 8,
+   "errors": [
+    {
+     "id": "h11",
+     "expected": "Yes",
+     "got": "Unclear",
+     "trust": "sure"
+    }
+   ]
   },
   {
    "reader": "Matchpoint (AI + code checks)",
    "key": "system",
-   "n": 0,
-   "not_measured": "No API key or model configured in this run"
+   "n": 45,
+   "intent_accuracy": 0.933,
+   "coverage": 0.711,
+   "acting_alone": 32,
+   "accuracy_when_acting": 1.0,
+   "false_confirmations": 0,
+   "no_acceptance_cases": 37,
+   "true_confirmations": 8,
+   "acceptance_cases": 8,
+   "errors": [
+    {
+     "id": "h11",
+     "expected": "Yes",
+     "got": "Unclear",
+     "trust": "needs_human"
+    },
+    {
+     "id": "h19",
+     "expected": "Counteroffer",
+     "got": "Unclear",
+     "trust": "needs_human"
+    },
+    {
+     "id": "h44",
+     "expected": "Counteroffer",
+     "got": "Unclear",
+     "trust": "needs_human"
+    }
+   ]
   }
  ],
  "unread": [],
