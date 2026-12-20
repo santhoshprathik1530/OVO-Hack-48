@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { limitsOf, useApp } from "../store";
+import { crossedReply, limitsOf, useApp } from "../store";
 import { campaignTotals } from "../campaign";
 import type { Option, Preference, SolveResult, Terms } from "../types";
 import { TERM_ROWS, money, termValue, toCents, toInt } from "../format";
@@ -106,7 +106,8 @@ export function FindMyYes() {
       let d = await api.deal("draft", { deal: deal.deal, terms: chosen });
       d = await api.deal("approve", { deal: d.deal });
       setDeal(cid, d);
-      patch((p) => ({ log: [...p.log, `Version ${d.deal.versions.length} sent to ${c!.name} (simulated). Awaiting the creator’s confirmation.`] }));
+      patch((p) => ({ log: [...p.log, `Version ${d.deal.versions.length} sent to ${c!.name} (simulated). Awaiting the creator’s confirmation.`],
+                      inbox: d.deal.versions.length === 2 && p.kit ? [...p.inbox, ...crossedReply(p.kit, cid, p.inbox)] : p.inbox }));
     });
   }
 

@@ -109,7 +109,7 @@ export function ReplyScreen() {
           </select>
         </label>
         <Head sub={<>Current offer (v{cur?.version}): {termValue(cur?.terms, "fee_cents")} · {termValue(cur?.terms, "deliverables", brief.format)} · {termValue(cur?.terms, "exclusivity_days").toLowerCase()} exclusivity</>}>{c.name}.</Head>
-        {inbox.length > 0 && <p className="m label-s">New reply</p>}
+        {inbox.length > 0 && <p className="m label-s">{inbox.length > 1 ? "Replies" : "Reply"}</p>}
         <ul className="inbox">
           {inbox.map((m) => (
             <li key={m.id}>
@@ -251,7 +251,9 @@ export function ReplyScreen() {
                   <p className="dtext">{draft.text}</p>
                   {draft.unanswered.length > 0 && <p className="hint">Needs the brand: {draft.unanswered.map((q) => `“${q}”`).join(", ")}</p>}
                   {draft.blocked && <p className="hint err">{draft.block_reasons.join(" ")}</p>}
-                  {!draft.blocked && <Btn kind="o" onClick={() => patch((p) => ({ log: [...p.log, `Message to ${c.name} approved and sent (simulated).`] }))}>Send</Btn>}
+                  {!draft.blocked && (draft.sent
+                    ? <p className="m sent">Sent (simulated) ✓</p>
+                    : <Btn kind="o" onClick={() => patch((p) => ({ drafts: { ...p.drafts, [cid]: { ...draft, sent: true } }, log: [...p.log, `Message to ${c.name} approved and sent (simulated).`] }))}>Send</Btn>)}
                 </div>
               )}
             </div>

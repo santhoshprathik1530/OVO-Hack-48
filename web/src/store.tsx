@@ -49,6 +49,16 @@ async function seed(kit: Kit): Promise<AppState> {
 }
 
 /** The scripted replies that "arrive" once an offer goes to a creator (simulated). */
+// In the demo, Maya's quick yes to version 1 arrives just after version 2 goes out: the two messages crossed.
+// It shows how Matchpoint treats a yes to an older offer.
+const CROSSED: Record<string, string> = { c_maya: "r_maya_stale" };
+export function crossedReply(kit: Kit, cid: string, inbox: InboxReply[]): InboxReply[] {
+  const id = CROSSED[cid];
+  if (!id || inbox.some((m) => m.id === id)) return [];
+  return kit.threads.filter((t) => t.brief_id === DEMO_BRIEF && t.creator_id === cid).flatMap((t) => t.replies).filter((r) => r.id === id)
+    .map((r) => ({ id: r.id, creator_id: cid, text: r.text, offer_version: r.offer_version, from_creator_view: false }));
+}
+
 function arrivals(kit: Kit, ids: string[]): InboxReply[] {
   return kit.threads.filter((t) => t.brief_id === DEMO_BRIEF && ids.includes(t.creator_id)).flatMap((t) =>
     t.replies.filter((r) => WAITING.includes(r.id)).map((r) => ({ id: r.id, creator_id: t.creator_id, text: r.text, offer_version: r.offer_version, from_creator_view: false })));
@@ -205,6 +215,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const { reading } = await api.read(text, v.terms, b.format, version, v.version);
         const d = await api.deal("reply", { deal: dOut.deal, reading, reply_version: version }).catch((e) => { setError((e as Error).message); return dOut; });
         patch((p) => ({ deals: { ...p.deals, [cid]: d }, readings: { ...p.readings, [cid]: { reading, text, replyVersion: version } },
+                        heard: { ...p.heard, [cid]: [...(p.heard?.[cid] ?? []), text] },
                         drafts: Object.fromEntries(Object.entries(p.drafts).filter(([k]) => k !== cid)) }));
         await value.learn(cid, { reading });
         await followUp(cid, reading, b, c, v.terms, v.version);

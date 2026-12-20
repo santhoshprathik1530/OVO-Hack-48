@@ -40,7 +40,7 @@ def run(inp: Path, out: Path, mode: str = "auto") -> ArenaFile:
             questions=[q.text for q in rd.questions], next_action=rd.next_action,
             reader="fixture" if rd.source == "fixture" else "ai",
             note="; ".join(rd.trust_reasons) or None))
-    f = ArenaFile(generated_by="Matchpoint reply reader (Claude, live or fixture replay) + code checks", answers=records)
+    f = ArenaFile(generated_by="Matchpoint reply reader (Claude, live or recorded replay) + code checks", answers=records)
     out.write_text(json.dumps(f.model_dump(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return f
 

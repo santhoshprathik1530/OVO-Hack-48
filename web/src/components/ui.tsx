@@ -31,12 +31,12 @@ export function Head({ children, sub }: { children: ReactNode; sub?: ReactNode }
 
 const TRUST: Record<Trust, string> = { sure: "Clear", please_check: "Check this", needs_human: "You decide" };
 export const TrustTag = ({ t }: { t: Trust }) => <span className={`tag trust-${t}`}>{TRUST[t]}</span>;
-const LABEL: Record<Label, string> = { Yes: "Accepted", No: "Declined", Counteroffer: "Counter", Question: "Question", Unclear: "Unclear" };
+const LABEL: Record<Label, string> = { Yes: "Said yes", No: "Declined", Counteroffer: "Counter", Question: "Question", Unclear: "Unclear" };
 export const LabelTag = ({ l, minor }: { l: Label; minor?: boolean }) => <span className={`tag label-${l.toLowerCase()}${minor ? " minor" : ""}`}>{minor ? `+ ${LABEL[l]}` : LABEL[l]}</span>;
 
 export function SourceTag({ source }: { source: string }) {
-  const text = source === "fixture" ? "Demo reading" : source === "ai" ? "Read by AI" : source;
-  return <span className={`tag source source-${source}`} title={source === "fixture" ? "Recorded reading for a scripted demo reply, not a live AI call. Code checks still ran." : "Read live by Claude, then checked by code."}>{text}</span>;
+  const text = source === "fixture" ? "Recorded AI reading" : source === "ai" ? "Read by AI" : source;
+  return <span className={`tag source source-${source}`} title={source === "fixture" ? "Claude’s reading of this sample reply, recorded once so the demo is repeatable. Code checks ran again just now. Any other reply is read live." : "Read live by Claude, then checked by code."}>{text}</span>;
 }
 
 /** The creator's message with exact evidence highlighted. */

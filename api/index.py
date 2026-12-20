@@ -68,7 +68,7 @@ class Guard:
         while q and now - q[0] > 3600:
             q.popleft()
         if len(q) >= MAX_PER_IP_HOUR:
-            return "You've reached this hour's AI limit for the demo. Try a sample reply (fixture replay) or come back later."
+            return "You've reached this hour's AI limit for the demo. Try a sample reply (they replay recorded readings) or come back later."
         return None
 
     def spend(self, ip: str) -> None:

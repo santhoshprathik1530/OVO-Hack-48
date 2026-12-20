@@ -432,3 +432,4 @@ details.ignored .msg { opacity: .55; font-size: 14px; white-space: pre-wrap; }
 .team .links { display: flex; flex-wrap: wrap; gap: 16px; margin: 0; }
 .team .face { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--red); flex: none; }
 @media (max-width: 640px) { .team { grid-template-columns: 1fr; } }
+.draft .sent { color: var(--ok); margin: 8px 0 0; }

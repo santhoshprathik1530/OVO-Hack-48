@@ -34,8 +34,9 @@ A red **Next** bar always says what to do next, so a first-time viewer can follo
 7. **Fill the spot** appears under the list with three choices and the new campaign total for each: invite the best fit left, invite the backup with the fewest conflicts, or ask Halden to go ahead with 3 creators. Invite one.
 8. Open **Maya**: *"I'm in for two Reels at $3,000 or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?"* One sentence sums it up, Maya's words are highlighted, and **What Maya changed** lists only the changed terms. **Correct this** lets you overrule the reading; the change is logged.
 9. **Negotiate** opens on the answer: **Option A** (same price, one fewer Reel), with the campaign total if Maya takes it. Open **What if…?**, set the max budget to $3,200 and the minimum to 3 Reels: no option works, and the screen says why and who could unblock it. Back to 2 Reels, **Use this offer**, **Send to Maya** (version 2).
-10. **View as Maya** → **Accept version 2**. **Back to main screen** → **Talent manager** → **Open campaign**: two agreed, and the budget bar shows what is left.
-11. Turn on **Hide private numbers**: every budget and rate is masked, even inside sentences. **Test results** in the footer shows the measurements below and a runnable API example.
+10. The messages cross: Maya's quick *"Yes, happy to go ahead!"*, written to version 1, arrives after version 2 went out. **Go to replies** → **Read reply**: *Said yes*, *You decide*, "This yes answers version 1; the current offer is version 2." It doesn't count. **Send** the draft asking Maya to confirm version 2.
+11. **View as Maya** → **Accept version 2**. **Back to main screen** → **Talent manager** → **Open campaign**: two agreed, and the budget bar shows what is left.
+12. Turn on **Hide private numbers**: every budget and rate is masked, even inside sentences. **Test results** in the footer shows the measurements below and a runnable API example.
 
 ## How it works
 
@@ -53,7 +54,7 @@ web/ (React)  ──►  api/index.py (FastAPI, stateless)  ──►  matchpoin
 - turns a "yes" that changes any term into a **Counter**, and a yes to an older offer version into **You decide**
 - reads amounts however they are written: "$3,000", "3k", "2 grand", "1,200 dollars", "twelve hundred dollars" (but not "3k followers")
 - keeps each option paired ("two Reels at $3,000" never becomes "three Reels at $3,000")
-- tags each reading **Accepted**, **Declined**, **Counter**, **Question** or **Unclear**, and rates how sure it is: **Clear**, **Check this** or **You decide**. Only *Clear* readings act without a person
+- tags each reading **Said yes**, **Declined**, **Counter**, **Question** or **Unclear**, and rates how sure it is: **Clear**, **Check this** or **You decide**. Only *Clear* readings act without a person
 
 **Who to invite.** The shortlist applies the hard rules (niche, location, audience size, availability, blocked categories) and ranks the creators who pass. **Best N for the budget** then checks every possible group of N against the campaign budget and picks the group with the best total fit; the expected cost of each creator is the offer fee, or their private minimum when that is higher. It is exact, not a guess: the tests compare it with a separate brute force at 28 budgets from $9,000 to $15,750. After a no, it re-runs with the agreed and in-talks creators kept and the creator who declined left out.
 
@@ -68,6 +69,8 @@ web/ (React)  ──►  api/index.py (FastAPI, stateless)  ──►  matchpoin
 **Silence.** A creator who doesn't answer shows *Waiting*. **Follow up** sends a short, polite nudge with a reply-by date (simulated). If there is still nothing, **No reply** frees the spot, and **Fill the spot** offers the next options, as it does after a no.
 
 **Deal summary.** When a deal is agreed, the manager gets a one-page summary: the agreed terms, the creator's yes in their own words, and the next steps (contract for that exact version, the creative brief, the due date), with **Copy summary**. It holds no private numbers.
+
+**Recorded readings.** The demo's scripted replies replay Claude's own readings, recorded once from the live model so the video is repeatable (`matchpoint/ai/fixtures.json`); the app tags them *Recorded AI reading*, and the code checks run on them again each time. Any other reply, pasted by the manager or sent from a creator's view, is read live and tagged *Read by AI*.
 
 **Corrections.** The manager can overrule any reading with **Correct this**. The correction is applied, tagged *Corrected by you* and logged. A corrected yes still only counts on the current offer version.
 

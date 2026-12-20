@@ -71,6 +71,12 @@ export function NextStep() {
       ? <Banner kind="todo" lead="Next">Click <strong>Read reply</strong> on {first}’s message.</Banner>
       : <Banner kind="todo" lead="Next">{first} replied to your offer. Read the reply.{" "}{btn("Go to replies", () => go("reply"))}</Banner>;
   }
+  if (creatorStatus(s, cid)[0] === "New reply") {
+    const last = [...s.inbox].reverse().find((m) => m.creator_id === cid);
+    const old = last && cur && last.offer_version < cur.version;
+    return <Banner kind="todo" lead="Next">{first} sent another reply{old ? `, written to offer v${last!.offer_version}` : ""}. Read it before you count anything.
+      {s.screen !== "reply" && btn("Go to replies", () => go("reply"))}</Banner>;
+  }
   if (r.label === "Counteroffer") {
     const sent = d.status === "awaiting_creator" && d.versions.length > 1;
     if (sent) {
@@ -86,7 +92,11 @@ export function NextStep() {
     return <Banner kind="todo" lead="Next">Use the best option, or try “What if…?” to change the brand’s limits.</Banner>;
   }
   const toReply = s.screen !== "reply" ? btn("Go to replies", () => go("reply")) : null;
-  if (r.label === "Yes") return <Banner kind="todo" lead="Next">{r.stale ? `${first} said yes to an older offer.` : "Check the reply."} Ask {first} to confirm v{cur?.version}.{toReply}</Banner>;
+  if (r.label === "Yes" && r.stale && s.drafts[cid]?.sent) {
+    return <Banner kind="todo" lead="Next">You asked {first} to confirm v{cur?.version}. See it from {first}’s side.
+      {btn(`View as ${first}`, () => patch({ role: "creator", me: cid }))}</Banner>;
+  }
+  if (r.label === "Yes") return <Banner kind="todo" lead="Next">{r.stale ? `${first} said yes to an older offer, so it doesn’t count.` : "Check the reply."} Ask {first} to confirm v{cur?.version}: send the draft.{toReply}</Banner>;
   if (r.label === "Question") return <Banner kind="todo" lead="Next">Send {first} the answer.{toReply}</Banner>;
   return <Banner kind="todo" lead="Next">Ask {first} what they meant. Nothing is agreed yet.{toReply}</Banner>;
 }

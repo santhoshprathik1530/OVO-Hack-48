@@ -67,7 +67,7 @@ export interface SolveResult {
   options: Option[]; recommended: string | null; preference: Preference; explanation: string;
   no_deal: boolean; conflicts: string[]; suggestions: Suggestion[];
 }
-export interface Draft { text: string; answered: string[]; unanswered: string[]; blocked: boolean; block_reasons: string[]; }
+export interface Draft { text: string; answered: string[]; unanswered: string[]; blocked: boolean; block_reasons: string[]; sent?: boolean; }
 export interface OfferVersion { version: number; terms: Terms; note: string; }
 export interface DealEvent { kind: string; detail: string; version: number | null; }
 export interface Deal {
@@ -101,6 +101,7 @@ export interface AppState {
   creatorId: string;
   deals: Record<string, DealOut>;
   readings: Record<string, { reading: Reading; text: string; replyVersion: number }>;
+  heard?: Record<string, string[]>;  // every reply text already read, per creator
   inbox: InboxReply[];
   approvals: Approval[];
   limits: Limits | null;          // manager's working limits in Find My Yes
