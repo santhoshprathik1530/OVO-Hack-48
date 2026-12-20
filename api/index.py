@@ -23,7 +23,8 @@ from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from matchpoint.adapter.kit import load_kit  # noqa: E402
-from matchpoint.ai.reader import MODEL, ReaderUnavailable, load_fixtures, fixture_key, read_reply  # noqa: E402
+from matchpoint.ai.check import check_reading  # noqa: E402
+from matchpoint.ai.reader import MODEL, ReaderUnavailable, load_fixtures, fixture_key, read_live, read_reply  # noqa: E402
 from matchpoint.engine import drafts, state  # noqa: E402
 from matchpoint.engine import memory as recall  # noqa: E402
 from matchpoint.engine.brief_parse import parse_brief  # noqa: E402
@@ -93,6 +94,7 @@ class ReadIn(BaseModel):
     current_version: Optional[int] = None
     reply_id: Optional[str] = None
     mode: Literal["auto", "live", "fixture"] = "auto"
+    include_ai: bool = False  # also return the model's raw reading, before code checks (used by eval --remote)
 
 
 class SolveIn(BaseModel):
@@ -155,7 +157,7 @@ def api_read(body: ReadIn, req: Request):
     if len(text) > MAX_CHARS:
         raise HTTPException(400, f"Replies are limited to {MAX_CHARS} characters in the demo.")
     key = hashlib.sha256(json.dumps([text, body.offer.model_dump(), body.reply_version, body.current_version, body.mode]).encode()).hexdigest()
-    if key in GUARD.cache:
+    if key in GUARD.cache and not body.include_ai:
         return {"reading": GUARD.cache[key].model_dump(), "cached": True}
     has_fixture = fixture_key(text) in load_fixtures()
     live_needed = body.mode == "live" or (body.mode == "auto" and not has_fixture)
@@ -164,15 +166,24 @@ def api_read(body: ReadIn, req: Request):
         blocked = GUARD.allow(ip)
         if blocked:
             return JSONResponse(status_code=429, content={"error": blocked, "review": True})
+    raw = None
     try:
-        reading = read_reply(text, body.offer, fmt=body.format, reply_version=body.reply_version,
-                             current_version=body.current_version, reply_id=body.reply_id, mode=body.mode)
+        if body.include_ai and live_needed:
+            raw = read_live(text, body.offer, body.format)
+            reading = check_reading(raw, text, body.offer, reply_version=body.reply_version,
+                                    current_version=body.current_version, reply_id=body.reply_id, source="ai")
+        else:
+            reading = read_reply(text, body.offer, fmt=body.format, reply_version=body.reply_version,
+                                 current_version=body.current_version, reply_id=body.reply_id, mode=body.mode)
     except ReaderUnavailable as e:
         return JSONResponse(status_code=503, content={"error": str(e), "review": True, "retry": True})
     if reading.source == "ai":
         GUARD.spend(ip)
     GUARD.cache[key] = reading
-    return {"reading": reading.model_dump(), "cached": False}
+    out = {"reading": reading.model_dump(), "cached": False}
+    if raw is not None:
+        out["ai"] = raw.model_dump()
+    return out
 
 
 class ParseIn(BaseModel):

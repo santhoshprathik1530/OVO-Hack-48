@@ -46,14 +46,32 @@ def load_replies() -> list[dict]:
     return out
 
 
-def ai_reading(text: str, brief: Brief) -> AiReading:
+def ai_reading(text: str, brief: Brief, remote: str | None = None) -> AiReading:
     CACHE.mkdir(parents=True, exist_ok=True)
-    f = CACHE / f"{hashlib.sha256(MODEL.encode()).hexdigest()[:8]}-{fixture_key(text)[:24]}.json"
+    tag = "remote" if remote else hashlib.sha256(MODEL.encode()).hexdigest()[:8]
+    f = CACHE / f"{tag}-{fixture_key(text)[:24]}.json"
     if f.exists():
         return AiReading(**json.loads(f.read_text(encoding="utf-8")))
-    ai = read_live(text, brief.offer, brief.format)
+    ai = read_remote(text, brief, remote) if remote else read_live(text, brief.offer, brief.format)
     f.write_text(json.dumps(ai.model_dump(), ensure_ascii=False), encoding="utf-8")
     return ai
+
+
+def read_remote(text: str, brief: Brief, base: str) -> AiReading:
+    """Read through a deployed Matchpoint (its own key and model), keeping the model's raw reading."""
+    import urllib.error
+    import urllib.request
+    body = json.dumps({"text": text, "offer": brief.offer.model_dump(), "format": brief.format,
+                       "mode": "live", "include_ai": True}).encode()
+    req = urllib.request.Request(base.rstrip("/") + "/api/read", data=body, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            out = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise ReaderUnavailable(f"HTTP {e.code}: {e.read()[:200]!r}") from e
+    if "ai" not in out:
+        raise ReaderUnavailable("The deployed app did not return a raw reading (needs include_ai support).")
+    return AiReading(**out["ai"])
 
 
 def acts_alone(r: Reading) -> bool:
@@ -152,11 +170,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-ai", action="store_true", help="Skip the model; measure keywords and shortlist only")
     ap.add_argument("--random-creators", type=int, default=1000)
+    ap.add_argument("--remote", help="Read through a deployed Matchpoint, e.g. https://ovo-hack-48-matchpoint.vercel.app")
     args = ap.parse_args()
 
     kit = load_kit()
     replies = load_replies()
-    use_ai = not args.no_ai and bool(os.environ.get("ANTHROPIC_API_KEY")) and bool(MODEL)
+    use_ai = not args.no_ai and (bool(args.remote) or (bool(os.environ.get("ANTHROPIC_API_KEY")) and bool(MODEL)))
     rows: dict[str, list] = {k: [] for k in READERS}
     unread: list[str] = []
     for x in replies:
@@ -165,7 +184,7 @@ def main() -> None:
         if not use_ai:
             continue
         try:
-            ai = ai_reading(x["text"], b)
+            ai = ai_reading(x["text"], b, args.remote)
         except ReaderUnavailable as e:
             unread.append(f"{x['id']}: {e}")
             continue
@@ -184,6 +203,7 @@ def main() -> None:
     result = {
         "measured_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "ai_measured": use_ai,
+        "measured_via": ("deployed app " + args.remote) if args.remote else "local key",
         "replies": len(replies), "team_replies": team,
         "label_counts": {l: sum(x["expected"]["label"] == l for x in replies) for l in ["Yes", "No", "Counteroffer", "Question", "Unclear"]},
         "readers": readers,
