@@ -5,7 +5,7 @@ Three slides (about 40 seconds), then the live app (about 2 minutes 10 seconds).
 **Before you record**
 - Record at 1440 × 900, browser zoom 100%.
 - Open https://ovo-hack-48-matchpoint.vercel.app/ in a fresh private window. It must start on the sign-in page with nothing posted. If it doesn't, sign in as anyone and click **Reset demo ↺** in the footer.
-- Have the three slides ready in another tab or window. Plain text on a dark background is enough.
+- Have the three slides open in Present mode in another window (the Matchpoint video slides deck; it also exports to PDF or PowerPoint). Each slide's speaker notes hold the lines to say.
 - Don't click **Accept** as Maya until scene 11.
 
 ---
@@ -16,11 +16,11 @@ Three slides (about 40 seconds), then the live app (about 2 minutes 10 seconds).
 
 On the slide:
 > **Matchpoint**
-> Team: [your names and roles]
+> Team: Santhosh Kasam · Keta Patel
 > OVO Hack 48 · Track 2: Get the creator's yes
 
 Say:
-> "Hi, we're [names]. For OVO Hack 48 we picked Track 2: get the creator's yes. We built Matchpoint, a tool for OVO's talent managers."
+> "Hi, we're Santhosh Kasam and Keta Patel. For OVO Hack 48 we picked Track 2: get the creator's yes. We built Matchpoint, a tool for OVO's talent managers."
 
 ### Slide 2 — The problem (0:10)
 
