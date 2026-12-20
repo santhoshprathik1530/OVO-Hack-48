@@ -353,9 +353,11 @@ These are worth doing alongside the build.
 
 ---
 
-## 17. Open questions
+## 17. Decisions
 
-1. Team or solo? This affects the contribution multiplier and the Devpost write-up.
-2. May we use OVO's name in the UI label ("Matchpoint · OVO Hack 48 prototype") but not its logo file? We propose a text label only.
-3. Should private values (brand ceiling, creator floor) be visible to the manager at all times, or only on demand?
-4. Is there a preferred spend limit for the demo key?
+| Question | Decision |
+|---|---|
+| Team or solo | **Team.** The portal says the lower of each person's code share and peer share sets their multiplier. Every teammate should commit real work from their own GitHub account: held-out replies, data review, README sections, the video script |
+| OVO branding | Plain-text label "Matchpoint · OVO Hack 48 prototype" in OVO's fonts. We don't use OVO's logo images, so the prototype can't be mistaken for an official OVO product |
+| Private values on the manager's screen | **Always visible to the manager, clearly marked**, because a manager negotiates with them. Each private value carries a lock tag naming whose secret it is ("Brand only", "Creator only"). Headroom is shown directly (e.g. "$600 headroom"). A **screen-share mode** toggle masks every private value, for calls with a brand or creator. Private values never appear in drafts, or in the brand's or creator's view |
+| Demo API key limit | **$25** spend limit on a dedicated Console workspace |

@@ -119,7 +119,7 @@ Done by hand, this is slow. Good deals go cold while they wait, and mistakes are
 
 | Profile | Sees | We collect |
 |---|---|---|
-| **Talent manager** | The full workspace (three screens) and a "who sees what" panel | — |
+| **Talent manager** | The full workspace (three screens) and a "who sees what" panel. Private values are visible with lock tags; a screen-share mode hides them | — |
 | **Brand** (fictional sportswear brand) | Their brief, shortlist status, approval requests | Goal, category, budget range, dates, creative needs, product details, and a **private** approved ceiling |
 | **Creator** (fictional "Maya") | Her profile and an inbox of offer versions with Accept / Counter / Ask | Niches, platforms, audience, location, blocked categories, usage and exclusivity preferences, and a **private** fee floor |
 
