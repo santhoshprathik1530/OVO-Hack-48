@@ -42,5 +42,17 @@ Python, FastAPI, Pydantic, Anthropic API (Claude), React, TypeScript, Vite.
 
 ## Links
 - Demo: https://ovo-hack-48-matchpoint.vercel.app/
-- Code: REPO_URL
+- Code: https://github.com/santhoshprathik1530/OVO-Hack-48 (must be public before submitting)
 - Video: VIDEO_URL
+
+---
+
+## Portal submission form (crm.ovotalent.com/hackathon → Project)
+
+Paste these into the two required text boxes. The form also asks for the track (Track 2), the public repo, the public YouTube or Vimeo demo (2–3 minutes) and the Devpost project page, and a tick confirming the repo has setup instructions and `arena/answers.json`.
+
+**AI tools and how you used them**
+> Claude (Anthropic API) runs inside the app: it reads each creator reply into a structured reading (label, options, term changes, questions, exact-quote evidence). Code then checks every reading: quotes must appear word for word, numbers are re-parsed from the quotes, a yes that changes a term becomes a counter, a yes to an older offer goes to a person. Negotiation, eligibility, drafts and privacy checks are plain code with no AI call. Claude Code was used by the team to plan, write and test the prototype during the event.
+
+**Reused code**
+> None. All application code was written during the event. We use open-source libraries as dependencies only (FastAPI, Pydantic, Uvicorn, the Anthropic Python SDK, pytest, React, Vite, TypeScript) and open-licensed fonts via Fontsource (Inter, DM Mono, Fraunces). All demo data is synthetic and was generated for this project.
