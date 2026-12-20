@@ -151,3 +151,4 @@ class Reading(BaseModel):
     source: Literal["ai", "fixture", "keywords", "ai_only"] = "ai"
     dropped_quotes: list[str] = Field(default_factory=list)
     ignored_from: Optional[int] = None  # offset where quoted earlier emails or the signature start (not read)
+    ai_label: Optional[Label] = None  # what the model said before the code checks, shown next to the final reading

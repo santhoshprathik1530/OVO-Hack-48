@@ -360,3 +360,13 @@ def test_quoted_email_history_and_signature_are_not_read():
     body, cut = main_part(text)
     assert body == "I can do 1,200 dollars." and text[:cut].rstrip() == body
     assert main_part("Sounds good!") == ("Sounds good!", None)
+
+
+def test_reading_keeps_the_models_label_next_to_the_checked_one():
+    from matchpoint.ai.check import check_reading
+    from matchpoint.models import AiReading, Terms
+    offer = Terms(fee_cents=300000, deliverables=3, usage="organic", exclusivity_days=90, deadline="2027-01-15")
+    ai = AiReading(label="Yes", accepts_current_offer_unconditionally=True, declines=False,
+                   evidence=[{"quote": "Yes, happy to go ahead!"}])
+    r = check_reading(ai, "Yes, happy to go ahead!", offer, reply_version=1, current_version=2)
+    assert r.ai_label == "Yes" and r.stale and r.trust == "needs_human"

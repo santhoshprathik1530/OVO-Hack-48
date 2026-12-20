@@ -3,7 +3,7 @@ import { ApiError } from "../api";
 import { useApp } from "../store";
 import type { Draft, Label, Reading, Terms } from "../types";
 import { TERM_ROWS, termValue, usage } from "../format";
-import { Arrow, Btn, Head, Highlight, Kicker, LabelTag, SourceTag, TrustTag } from "../components/ui";
+import { Arrow, Btn, Head, Highlight, Kicker, LABEL, LabelTag, SourceTag, TrustTag } from "../components/ui";
 import { DealDone } from "../components/guide";
 import { creatorStatus } from "../components/status";
 import { FillSpot } from "../components/campaign";
@@ -158,7 +158,7 @@ export function ReplyScreen() {
               <LabelTag l={r.label} />
               {r.also.map((a) => <LabelTag key={a} l={a} minor />)}
               <TrustTag t={r.trust} />
-              <SourceTag source={r.source} />
+              <SourceTag source={r.source} seconds={saved.seconds} />
               {r.stale && <span className="tag trust-needs_human">Old offer</span>}
               {s.corrections.some((x) => x.creator_id === cid && x.text === saved.text && x.to === r.label) && <span className="tag fixed">Corrected by you</span>}
               {deal.deal.status !== "confirmed" && fixing === null && <button className="link m fixlink" onClick={() => setFixing(r.label)}>Correct this</button>}
@@ -180,8 +180,7 @@ export function ReplyScreen() {
             )}
             <p className="gist b">{summary(r, c.name.split(" ")[0], saved.replyVersion, deal?.deal.status === "confirmed")}</p>
             <Highlight text={saved.text} spans={r.evidence} conflicts={r.conflicts} ignoredFrom={r.ignored_from} />
-            {r.trust_reasons.length > 0 && <ul className="reasons">{r.trust_reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
-            {r.dropped_quotes.length > 0 && <p className="hint">Rejected quotes not found in the message: {r.dropped_quotes.map((q) => `“${q}”`).join(", ")}</p>}
+            <Audit r={r} replyVersion={saved.replyVersion} current={cur?.version ?? null} />
 
             {(() => {
               const changes = TERM_ROWS.map((row) => ({ row, said: replyCell(r, row.key, brief.format), offered: termValue(cur?.terms, row.key, brief.format) }))
@@ -260,6 +259,37 @@ export function ReplyScreen() {
           </>
         )}
       </section>
+    </div>
+  );
+}
+
+// What the model would do with its own label, and what Matchpoint does after the checks.
+const ACT: Record<Label, string> = {
+  Yes: "count it as a yes", No: "close the thread", Counteroffer: "open a negotiation",
+  Question: "answer the question", Unclear: "ask what they meant",
+};
+
+/** Claude's reading, then each code check, then the result: where the checks overrule the model, it shows. */
+function Audit({ r, replyVersion, current }: { r: Reading; replyVersion: number; current: number | null }) {
+  if (!r.ai_label) return null;
+  const changed = r.ai_label !== r.label || r.trust !== "sure";
+  const numbers = r.packages.length > 0 || Object.values(r.global_changes ?? {}).some((v) => v != null);
+  const result = r.stale ? `ask for a yes to v${current}` : r.trust === "needs_human" ? "wait for you" : r.trust === "please_check" ? `${ACT[r.label]}, after you check` : ACT[r.label];
+  return (
+    <div className={`audit ${changed ? "overruled" : ""}`}>
+      <p className="m label-s">Claude’s reading, then the code checks</p>
+      <ol>
+        <li><span className="m k">Claude</span> <span>{LABEL[r.ai_label]}. On its own, it would {ACT[r.ai_label]}.</span></li>
+        <li><span className="m k">Quotes</span> <span>{r.evidence.length} found word for word in the message{r.dropped_quotes.length > 0 ? `; ${r.dropped_quotes.length} rejected: ${r.dropped_quotes.map((q) => `“${q}”`).join(", ")}` : ""}.</span></li>
+        {numbers && <li><span className="m k">Numbers</span> <span>Every price, count and day re-read from those quotes.</span></li>}
+        <li><span className="m k">Version</span> <span>{r.stale ? `Answers v${replyVersion}; the current offer is v${current}. Not counted.` : `Answers offer v${replyVersion}.`}</span></li>
+        {r.trust_reasons.filter((x) => !x.startsWith("This yes answers version")).map((x) => <li key={x}><span className="m k">Check</span> <span>{x}</span></li>)}
+        <li className="res"><span className="m k">Result</span> <span><strong>{LABEL[r.label]}</strong>, {r.trust === "sure" ? "clear" : r.trust === "please_check" ? "check this" : "you decide"}: Matchpoint will {result}.</span></li>
+      </ol>
+      <details className="json">
+        <summary className="m">The reading as JSON (what the API returns)</summary>
+        <pre>{JSON.stringify(r, null, 2)}</pre>
+      </details>
     </div>
   );
 }

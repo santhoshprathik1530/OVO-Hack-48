@@ -46,6 +46,7 @@ export interface Reading {
   evidence: Span[]; conflicts: Span[]; packages: CheckedPackage[]; global_changes: Terms;
   creator_max_exclusivity_days: number | null; questions: AskedQuestion[]; stale: boolean;
   next_action: string; source: "ai" | "fixture" | "keywords" | "ai_only"; dropped_quotes: string[]; ignored_from?: number | null;
+  ai_label?: Label | null;
 }
 export interface Eligibility {
   creator_id: string; eligible: boolean; exclusions: string[]; flags: string[];
@@ -100,7 +101,7 @@ export interface AppState {
   briefId: string;
   creatorId: string;
   deals: Record<string, DealOut>;
-  readings: Record<string, { reading: Reading; text: string; replyVersion: number }>;
+  readings: Record<string, { reading: Reading; text: string; replyVersion: number; seconds?: number }>;
   heard?: Record<string, string[]>;  // every reply text already read, per creator
   inbox: InboxReply[];
   approvals: Approval[];

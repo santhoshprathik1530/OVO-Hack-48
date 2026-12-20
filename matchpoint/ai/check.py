@@ -176,7 +176,7 @@ def check_reading(ai: AiReading, text: str, current: Terms, *, reply_version: in
                    evidence=sorted(evidence, key=lambda s: s.start), conflicts=conflicts, packages=packages,
                    global_changes=global_changes, creator_max_exclusivity_days=creator_max_excl,
                    questions=ai.questions, stale=stale, next_action=next_action, source=source,
-                   dropped_quotes=dropped)
+                   dropped_quotes=dropped, ai_label=ai.label)
 
 
 def ai_only_reading(ai: AiReading, text: str, current: Terms, reply_id: str | None = None) -> Reading:

@@ -433,3 +433,14 @@ details.ignored .msg { opacity: .55; font-size: 14px; white-space: pre-wrap; }
 .team .face { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--red); flex: none; }
 @media (max-width: 640px) { .team { grid-template-columns: 1fr; } }
 .draft .sent { color: var(--ok); margin: 8px 0 0; }
+
+/* Claude's reading, then the checks */
+.audit { background: #fff; border-left: 3px solid var(--ok); padding: 14px 18px; margin: 12px 0 16px; }
+.audit.overruled { border-left-color: var(--warn); }
+.audit ol { list-style: none; margin: 6px 0 0; padding: 0; }
+.audit li { display: grid; grid-template-columns: 84px 1fr; gap: 10px; padding: 5px 0; font-size: 15px; line-height: 1.45; border-top: 1px solid var(--line); }
+.audit li:first-child { border-top: none; }
+.audit .k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); padding-top: 3px; }
+.audit .res strong { font-weight: 600; }
+.audit .json summary { cursor: pointer; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin-top: 10px; }
+.audit .json pre { max-height: 320px; overflow: auto; background: var(--ink); color: var(--paper); font-size: 12px; line-height: 1.5; padding: 12px; margin: 8px 0 0; }

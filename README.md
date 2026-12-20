@@ -70,7 +70,9 @@ web/ (React)  ──►  api/index.py (FastAPI, stateless)  ──►  matchpoin
 
 **Deal summary.** When a deal is agreed, the manager gets a one-page summary: the agreed terms, the creator's yes in their own words, and the next steps (contract for that exact version, the creative brief, the due date), with **Copy summary**. It holds no private numbers.
 
-**Recorded readings.** The demo's scripted replies replay Claude's own readings, recorded once from the live model so the video is repeatable (`matchpoint/ai/fixtures.json`); the app tags them *Recorded AI reading*, and the code checks run on them again each time. Any other reply, pasted by the manager or sent from a creator's view, is read live and tagged *Read by AI*.
+**Claude, then the checks.** Every reading shows a panel with Claude's own label and what Claude alone would do, then each code check (quotes found word for word, numbers re-read, the offer version, any other reason) and the result. Where code overrules the model, it shows: on Maya's crossed yes, Claude says yes and would count it; the version check stops it. **The reading as JSON** shows exactly what the API returns.
+
+**Recorded readings.** The demo's scripted replies replay Claude's own readings, recorded once from the live model so the video is repeatable (`matchpoint/ai/fixtures.json`); the app tags them *Recorded AI reading*, and the code checks run on them again each time. Any other reply, pasted by the manager or sent from a creator's view, is read live and tagged *Read live by AI* with how long it took.
 
 **Corrections.** The manager can overrule any reading with **Correct this**. The correction is applied, tagged *Corrected by you* and logged. A corrected yes still only counts on the current offer version.
 

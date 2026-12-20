@@ -212,9 +212,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const c = cur.kit!.creators.find((x) => x.id === cid)!;
         const dOut = cur.deals[cid];
         const v = dOut.deal.versions[dOut.deal.versions.length - 1];
+        const started = performance.now();
         const { reading } = await api.read(text, v.terms, b.format, version, v.version);
+        const seconds = Math.round((performance.now() - started) / 100) / 10;
         const d = await api.deal("reply", { deal: dOut.deal, reading, reply_version: version }).catch((e) => { setError((e as Error).message); return dOut; });
-        patch((p) => ({ deals: { ...p.deals, [cid]: d }, readings: { ...p.readings, [cid]: { reading, text, replyVersion: version } },
+        patch((p) => ({ deals: { ...p.deals, [cid]: d }, readings: { ...p.readings, [cid]: { reading, text, replyVersion: version, seconds } },
                         heard: { ...p.heard, [cid]: [...(p.heard?.[cid] ?? []), text] },
                         drafts: Object.fromEntries(Object.entries(p.drafts).filter(([k]) => k !== cid)) }));
         await value.learn(cid, { reading });
