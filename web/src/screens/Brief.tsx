@@ -83,7 +83,7 @@ function PasteBrief({ brief }: { brief: Brief }) {
 }
 
 export function BriefScreen() {
-  const { s, brief, creator, run, updateBrief, patch, go, sendOffers, readAll } = useApp();
+  const { s, brief, creator, run, updateBrief, patch, go, sendOffers, readAll, nudge, markNoReply } = useApp();
   const [sl, setSl] = useState<Shortlist | null>(null);
   const [readNote, setReadNote] = useState<string | null>(null);
   const lineup = useLineup();
@@ -154,6 +154,8 @@ export function BriefScreen() {
                     {saved.length > 0 && <span className="tag ret" title={saved.map((m) => `${m.text} (until ${date(m.expires_on)})`).join("\n")}>Returning</span>}</p>
                   <p className="m meta" title={r.reason}>{followers(c.followers)} followers · {c.city}, {c.state} · Fit {r.score}</p>
                   {reading && <p className="verdict">{summary(reading.reading, first, reading.replyVersion, d?.deal.status === "confirmed")}</p>}
+                  {d && s.nudged[c.id] && !reading && !s.silent.includes(c.id) && <p className="memo">Followed up: asked {first} to reply within 3 days.</p>}
+                  {s.silent.includes(c.id) && <p className="verdict">{first} didn’t reply after a follow-up. The spot is open again.</p>}
                   {!reading && limit && (d && note && note !== "Opening offer"
                     ? <p className="memo">Offer set to {limit.value} days of exclusivity: {first} told us “{limit.quote}”.</p>
                     : <p className="memo">Saved: {first} accepts at most {limit.value} days of exclusivity. The offer will say {limit.value}.</p>)}
@@ -161,6 +163,9 @@ export function BriefScreen() {
                 <div className="rate"><Private who="Creator only" quiet>{money(r.eligibility.floor_for_offer_cents)}</Private></div>
                 <div className="act">
                   <StatusTag s={s} id={c.id} />
+                  {d && ["Waiting", "Followed up"].includes(creatorStatus(s, c.id)[0]) && (s.nudged[c.id]
+                    ? <button className="link m quietact" onClick={() => markNoReply(c.id)}>No reply</button>
+                    : <button className="link m quietact" onClick={() => nudge(c.id)}>Follow up</button>)}
                   {d ? <button className="btn o sm" onClick={() => go("reply", c.id)}>Open <span className="arr">→</span></button>
                      : <button className="btn k sm" onClick={() => send([c.id])}>Send offer <span className="arr">→</span></button>}
                 </div>

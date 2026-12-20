@@ -3,7 +3,7 @@ import { api } from "./api";
 import type { AppState, Brief, Creator, Deal, DealOut, InboxReply, Kit, Label, Limits, Memory, Reading, Role, Screen, Terms } from "./types";
 import { creatorStatus } from "./components/status";
 
-const KEY = "matchpoint-demo-v4";
+const KEY = "matchpoint-demo-v5";
 const DEMO_BRIEF = "b_halden";
 const DEMO_CREATOR = "c_maya";
 // Replies already waiting when the demo opens (the rest are samples the manager can pick).
@@ -12,7 +12,7 @@ const WAITING = ["r_maya_counter", "r_priya_yes", "r_tessa_fee", "r_luis_no", "r
 const blank: AppState = {
   role: null, screen: "home", kit: null, briefId: DEMO_BRIEF, creatorId: DEMO_CREATOR, deals: {}, readings: {},
   inbox: [], approvals: [], limits: null, preference: "fewest", chosen: {}, drafts: {}, declined: [], contacted: [],
-  screenShare: false, me: DEMO_CREATOR, posted: false, memory: [], corrections: [], log: [],
+  screenShare: false, me: DEMO_CREATOR, posted: false, memory: [], corrections: [], nudged: {}, silent: [], log: [],
 };
 
 const NEXT_ACTION: Record<Label, string> = {
@@ -80,6 +80,8 @@ interface Ctx {
   readReply: (creatorId: string, text: string, version: number) => Promise<Reading>;
   readAll: () => Promise<{ read: number; failed: string[] }>;
   correct: (creatorId: string, label: Label) => Promise<void>;
+  nudge: (creatorId: string) => string;
+  markNoReply: (creatorId: string) => void;
 }
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -248,6 +250,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
           log: [...p.log, `You corrected the reading of ${c.name}’s reply: ${was} → ${label}.`],
         }));
         await followUp(cid, reading, b, c, v.terms, v.version);
+      },
+      nudge: (cid) => {
+        const cur = latest.current;
+        const b = cur.kit!.briefs.find((x) => x.id === cur.briefId)!;
+        const c = cur.kit!.creators.find((x) => x.id === cid)!;
+        const v = cur.deals[cid]!.deal.versions.at(-1)!;
+        const by = new Date(Date.now() + 3 * 864e5).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+        const text = `Hi ${c.name.split(" ")[0]}, just checking you saw ${b.brand}’s offer (version ${v.version}). `
+          + `Happy to answer any questions. Could you let us know by ${by} whether it works for you?`;
+        patch((p) => ({ nudged: { ...p.nudged, [cid]: today() }, log: [...p.log, `Follow-up sent to ${c.name}: “${text}”`] }));
+        return text;
+      },
+      markNoReply: (cid) => {
+        const c = latest.current.kit!.creators.find((x) => x.id === cid)!;
+        patch((p) => ({ silent: [...new Set([...p.silent, cid])], log: [...p.log, `${c.name} didn’t reply. Their spot is open again.`] }));
       },
       updateCreator: (c) => patch((p) => ({ kit: p.kit && { ...p.kit, creators: p.kit.creators.map((x) => (x.id === c.id ? c : x)) } })),
     };

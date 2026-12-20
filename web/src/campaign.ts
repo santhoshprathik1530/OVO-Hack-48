@@ -6,7 +6,7 @@ export function campaignTotals(s: AppState, brief: Brief) {
   const keep: Record<string, number> = {};
   for (const id of s.contacted) {
     const d = s.deals[id]?.deal;
-    if (!d || d.status === "declined") continue;
+    if (!d || d.status === "declined" || s.silent.includes(id)) continue;
     if (d.status === "confirmed") {
       const v = d.versions.find((x) => x.version === d.confirmed_version);
       agreed += v?.terms.fee_cents ?? 0;

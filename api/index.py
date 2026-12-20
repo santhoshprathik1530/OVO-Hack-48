@@ -24,6 +24,7 @@ from pydantic import BaseModel, Field  # noqa: E402
 
 from matchpoint.adapter.kit import load_kit  # noqa: E402
 from matchpoint.ai.check import check_reading  # noqa: E402
+from matchpoint.ai.clean import main_part  # noqa: E402
 from matchpoint.ai.reader import MODEL, ReaderUnavailable, load_fixtures, fixture_key, read_live, read_reply  # noqa: E402
 from matchpoint.engine import drafts, state  # noqa: E402
 from matchpoint.engine import memory as recall  # noqa: E402
@@ -37,7 +38,14 @@ MAX_CHARS = int(os.environ.get("MATCHPOINT_MAX_REPLY_CHARS", "1500"))
 MAX_PER_DAY = int(os.environ.get("MATCHPOINT_MAX_AI_CALLS_PER_DAY", "800"))
 MAX_PER_IP_HOUR = int(os.environ.get("MATCHPOINT_MAX_AI_CALLS_PER_IP_PER_HOUR", "30"))
 
-app = FastAPI(title="Matchpoint · OVO Hack 48 prototype")
+app = FastAPI(
+    title="Matchpoint API",
+    version="1.0",
+    description=("Read creator replies, pick creators for a budget and find offers both sides accept. "
+                 "Stateless: send the brief, creators and offer with each call. Money is in integer cents. "
+                 "The AI proposes; code checks every quote and number and decides."),
+    docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json",
+)
 
 
 # ---------- AI cost guard (per instance; the Console spend limit is the hard ceiling) ----------
@@ -104,6 +112,7 @@ class ReadIn(BaseModel):
     reply_id: Optional[str] = None
     mode: Literal["auto", "live", "fixture"] = "auto"
     include_ai: bool = False  # also return the model's raw reading, before code checks (used by eval --remote)
+    reader: Literal["main", "alt"] = "main"  # "alt": the optional smaller model, for the evaluation only (needs include_ai)
 
 
 class SolveIn(BaseModel):
@@ -156,6 +165,7 @@ def kit():
 
 @app.post("/api/shortlist")
 def api_shortlist(body: ShortlistIn):
+    """Rank the creators who pass every hard rule; explain each one ruled out."""
     sl = shortlist(body.brief, body.creators, body.offer, body.limits, body.declined)
     nxt = next_eligible(sl, body.contacted)
     return {"shortlist": sl.model_dump(), "next": nxt.model_dump() if nxt else None}
@@ -163,6 +173,7 @@ def api_shortlist(body: ShortlistIn):
 
 @app.post("/api/lineup")
 def api_lineup(body: LineupIn):
+    """The best group of N creators inside the campaign budget, found by checking every group."""
     b = body.brief
     sl = shortlist(b, body.creators, None, None, body.exclude)
     wanted = body.wanted if body.wanted is not None else (b.creators_wanted or 1)
@@ -172,11 +183,14 @@ def api_lineup(body: LineupIn):
 
 @app.post("/api/read")
 def api_read(body: ReadIn, req: Request):
+    """Read a creator reply: label, exact-quote evidence, changed terms, options, questions, and how sure (sure / please_check / needs_human)."""
     text = body.text.strip()
     if not text:
         raise HTTPException(400, "The reply is empty.")
     if len(text) > MAX_CHARS:
         raise HTTPException(400, f"Replies are limited to {MAX_CHARS} characters in the demo.")
+    if body.reader == "alt" and not body.include_ai:
+        raise HTTPException(400, "The smaller model is only for the evaluation (set include_ai).")
     key = hashlib.sha256(json.dumps([text, body.offer.model_dump(), body.reply_version, body.current_version, body.mode]).encode()).hexdigest()
     if key in GUARD.cache and not body.include_ai:
         return {"reading": GUARD.cache[key].model_dump(), "cached": True}
@@ -188,11 +202,14 @@ def api_read(body: ReadIn, req: Request):
         if blocked:
             return JSONResponse(status_code=429, content={"error": blocked, "review": True})
     raw = None
+    usage: dict = {}
     try:
         if body.include_ai and live_needed:
-            raw = read_live(text, body.offer, body.format)
-            reading = check_reading(raw, text, body.offer, reply_version=body.reply_version,
+            kept, cut = main_part(text)
+            raw = read_live(kept, body.offer, body.format, alt=body.reader == "alt", usage=usage)
+            reading = check_reading(raw, kept, body.offer, reply_version=body.reply_version,
                                     current_version=body.current_version, reply_id=body.reply_id, source="ai")
+            reading.ignored_from = cut
         else:
             reading = read_reply(text, body.offer, fmt=body.format, reply_version=body.reply_version,
                                  current_version=body.current_version, reply_id=body.reply_id, mode=body.mode)
@@ -200,10 +217,12 @@ def api_read(body: ReadIn, req: Request):
         return JSONResponse(status_code=503, content={"error": str(e), "review": True, "retry": True})
     if reading.source == "ai":
         GUARD.spend(ip)
-    GUARD.cache[key] = reading
+    if body.reader == "main":
+        GUARD.cache[key] = reading
     out = {"reading": reading.model_dump(), "cached": False}
     if raw is not None:
         out["ai"] = raw.model_dump()
+        out["usage"] = usage
     return out
 
 
@@ -221,12 +240,14 @@ def api_parse_brief(body: ParseIn):
 
 @app.post("/api/solve")
 def api_solve(body: SolveIn):
+    """Offers that work for the brand and the creator, best first, with a one-line reason for each that does not."""
     res = solve(body.offer, body.limits, body.reading, body.creator_limits, body.preference, body.format, body.creator_name)
     return res.model_dump()
 
 
 @app.post("/api/draft")
 def api_draft(body: DraftIn):
+    """A reply draft to the creator. A guard blocks any private number."""
     f = {"counter": lambda: drafts.counter_draft(body.creator, body.brief, body.terms, body.questions),
          "question": lambda: drafts.question_draft(body.creator, body.brief, body.terms, body.questions),
          "clarify": lambda: drafts.clarify_draft(body.creator, body.brief, body.terms),

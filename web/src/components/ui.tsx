@@ -40,7 +40,18 @@ export function SourceTag({ source }: { source: string }) {
 }
 
 /** The creator's message with exact evidence highlighted. */
-export function Highlight({ text, spans, conflicts = [] }: { text: string; spans: Span[]; conflicts?: Span[] }) {
+export function Highlight({ text, spans, conflicts = [], ignoredFrom = null }: { text: string; spans: Span[]; conflicts?: Span[]; ignoredFrom?: number | null }) {
+  if (ignoredFrom != null && ignoredFrom < text.length) {
+    return (
+      <>
+        <Highlight text={text.slice(0, ignoredFrom)} spans={spans} conflicts={conflicts} />
+        <details className="ignored">
+          <summary className="m">Not read: earlier emails and signature</summary>
+          <blockquote className="msg">{text.slice(ignoredFrom)}</blockquote>
+        </details>
+      </>
+    );
+  }
   const marks = [...spans.map((s) => ({ ...s, k: "ev" })), ...conflicts.map((s) => ({ ...s, k: "cf" }))].sort((a, b) => a.start - b.start);
   const out: ReactNode[] = [];
   let i = 0;

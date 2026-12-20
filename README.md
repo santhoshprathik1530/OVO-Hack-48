@@ -17,7 +17,7 @@ Everything in the demo is fictional and US-only (fees in USD). Nothing is sent a
 | **Creator, new** (Maya Reyes) | Edits their profile, accepts the current offer or replies with a counter or a question, sees and deletes what Matchpoint saved about them | The brand's max budget and minimums |
 | **Creator, returning** (Priya Nair) | The same, but starts with two saved facts from a past campaign: an exclusivity limit in Priya's own words and a past deal | The brand's max budget and minimums |
 
-Switch profiles from the menu at the top right. In the brand and creator views a black **Viewing as** bar says whose screen it is, with a button back to the talent manager. Open **Who sees what** in the app footer for the full visibility table.
+Switch profiles from the menu at the top right. In the brand and creator views a black **Viewing as** bar says whose screen it is, with a **Back to main screen** button that returns to the profile picker. The top-right menu also has **Main screen**. Open **Who sees what** in the app footer for the full visibility table.
 
 ## The demo in three minutes
 
@@ -28,13 +28,13 @@ A red **Next** bar always says what to do next, so a first-time viewer can follo
 1. **Maya Reyes** (new creator): details and private minimum rate; *No offers yet*.
 2. **Priya Nair** (returning creator): details on top, **Saved about you** below with two facts from a past campaign, including *"I never go past 60 days of exclusivity"* (source and expiry on each).
 3. **Halden Athletic** (brand): the brief, a $15,000 campaign budget for 4 creators, and its private limits. Click **Post campaign to OVO**.
-4. **Back to talent manager**: the home page lists campaigns received (Halden's new one, a closed one from August). **Open campaign**.
+4. **Back to main screen** → **Talent manager**: the home page lists campaigns received (Halden's new one, a closed one from August). **Open campaign**.
 5. **Shortlist**: a budget bar under the campaign title (agreed, in talks, left). Seven creators fit, five are **Ruled out** with a reason, and a **Not available** note (Jordan) suggests Priya instead. **Best 4 for $15,000** says how many groups it checked and why these four. Priya's row already says the offer will use 60 days, because of what she told us last time.
 6. **Send offer to the 4 picks**, then **Read all 4 new replies**. Each row gets a one-line verdict: Priya said yes, Maya and Tessa countered, Luis said no.
 7. **Fill the spot** appears under the list with three choices and the new campaign total for each: invite the best fit left, invite the backup with the fewest conflicts, or ask Halden to go ahead with 3 creators. Invite one.
 8. Open **Maya**: *"I'm in for two Reels at $3,000 or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?"* One sentence sums it up, Maya's words are highlighted, and **What Maya changed** lists only the changed terms. **Correct this** lets you overrule the reading; the change is logged.
 9. **Negotiate** opens on the answer: **Option A** (same price, one fewer Reel), with the campaign total if Maya takes it. Open **What if…?**, set the max budget to $3,200 and the minimum to 3 Reels: no option works, and the screen says why and who could unblock it. Back to 2 Reels, **Use this offer**, **Send to Maya** (version 2).
-10. **View as Maya** → **Accept version 2**. **Back to talent manager**: two agreed, and the budget bar shows what is left.
+10. **View as Maya** → **Accept version 2**. **Back to main screen** → **Talent manager** → **Open campaign**: two agreed, and the budget bar shows what is left.
 11. Turn on **Hide private numbers**: every budget and rate is masked, even inside sentences. **Test results** in the footer shows the measurements below and a runnable API example.
 
 ## How it works
@@ -47,10 +47,11 @@ web/ (React)  ──►  api/index.py (FastAPI, stateless)  ──►  matchpoin
                                                             arena/     Arena input/output
 ```
 
-**The AI proposes, code verifies.** Claude returns a structured reading (label, options, term changes, questions, evidence quotes). Code then:
+**The AI proposes, code verifies.** Before reading, code cuts a pasted email down to the new message: quoted earlier emails ("On Mon … wrote:", "> …", "Original Message") and the signature are not read, and the app shows them folded under *Not read*. Claude then returns a structured reading (label, options, term changes, questions, evidence quotes). Code then:
 
 - keeps only quotes that appear word for word in the message, and re-parses every number from those quotes
 - turns a "yes" that changes any term into a **Counter**, and a yes to an older offer version into **You decide**
+- reads amounts however they are written: "$3,000", "3k", "2 grand", "1,200 dollars", "twelve hundred dollars" (but not "3k followers")
 - keeps each option paired ("two Reels at $3,000" never becomes "three Reels at $3,000")
 - tags each reading **Accepted**, **Declined**, **Counter**, **Question** or **Unclear**, and rates how sure it is: **Clear**, **Check this** or **You decide**. Only *Clear* readings act without a person
 
@@ -64,7 +65,37 @@ web/ (React)  ──►  api/index.py (FastAPI, stateless)  ──►  matchpoin
 
 **Memory.** Matchpoint saves only limits a creator stated in their own words (with the quote) and deals they agreed, each with a source and an expiry (six months for limits, a year for deals). A counter price is never saved as a rate. A saved limit shapes the next opening offer: Priya told us she never goes past 60 days of exclusivity, so her offer says 60 instead of 90, and the row says why. If the limit is below the brand's minimum, the offer stays as it is and the row warns that a counter is likely. The creator sees everything under **Saved about you** and can delete any of it.
 
+**Silence.** A creator who doesn't answer shows *Waiting*. **Follow up** sends a short, polite nudge with a reply-by date (simulated). If there is still nothing, **No reply** frees the spot, and **Fill the spot** offers the next options, as it does after a no.
+
+**Deal summary.** When a deal is agreed, the manager gets a one-page summary: the agreed terms, the creator's yes in their own words, and the next steps (contract for that exact version, the creative brief, the due date), with **Copy summary**. It holds no private numbers.
+
 **Corrections.** The manager can overrule any reading with **Correct this**. The correction is applied, tagged *Corrected by you* and logged. A corrected yes still only counts on the current offer version.
+
+## API
+
+The app runs on a small stateless API: every call carries the brief, creators and offer it needs, and money is in integer cents. Interactive docs: https://ovo-hack-48-matchpoint.vercel.app/api/docs
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/read` | Read a creator reply: label, exact-quote evidence, changed terms, the creator's options, questions, and how sure (`sure`, `please_check`, `needs_human`) |
+| `POST /api/shortlist` | Rank the creators who pass every hard rule; explain each one ruled out |
+| `POST /api/lineup` | The best group of N creators inside the campaign budget, found by checking every group |
+| `POST /api/solve` | Offers that work for both sides, best first, with a one-line reason for each that doesn't |
+| `POST /api/draft` | A reply draft to the creator, with a guard that blocks private numbers |
+
+```python
+import requests
+
+offer = {"fee_cents": 300000, "deliverables": 3, "usage": "organic", "exclusivity_days": 60, "deadline": "2027-01-15"}
+r = requests.post("https://ovo-hack-48-matchpoint.vercel.app/api/read", json={
+    "text": "Love it! Happy to do the three Reels for $3,000.",
+    "offer": offer, "reply_version": 1, "current_version": 2,
+}).json()["reading"]
+print(r["label"], r["trust"], r["trust_reasons"])
+# Yes needs_human ['This yes answers version 1; the current offer is version 2.']
+```
+
+The public demo API is rate-limited per visitor and per day.
 
 ## Data
 
@@ -88,20 +119,22 @@ Measured with `python -m eval.run` on held-out replies the app never saw while i
 |---|---|---|---|---|
 | Keyword rules | 58% | 62% (28 of 45) | 61% | 9 of 37 |
 | AI alone (no checks) | 98% | 100% (45 of 45) | 98% | 3 of 37 |
-| **Matchpoint (AI + code checks)** | 93% | 71% (32 of 45) | **100%** | **0 of 37** |
+| Matchpoint, first run (checks written beforehand) | 93% | 71% (32 of 45) | **100%** | **0 of 37** |
+| Matchpoint, after two general fixes | 98% | 76% (34 of 45) | **100%** | **0 of 37** |
 
-45 held-out replies, measured through the deployed app on 20 December 2026 (`python -m eval.run --remote https://ovo-hack-48-matchpoint.vercel.app`). *A false confirmation means the reader would confirm a deal the creator did not accept on the current version: a yes with conditions, a yes to an older version, or a no.*
+45 held-out replies, read through the deployed app on 20 December 2026 (`python -m eval.run --remote https://ovo-hack-48-matchpoint.vercel.app`). *A false confirmation means the reader would confirm a deal the creator did not accept on the current version: a yes with conditions, a yes to an older version, or a no.*
 
 What this says:
 
 - The AI alone reads intent very well, but it would have booked **3 deals nobody agreed to**. All three were a yes to version 1 after version 2 had been sent.
-- The code checks stop all three. The price is that 13 of 45 replies go to a person instead of being handled alone. When Matchpoint does act alone, it was right every time.
-- The three replies Matchpoint labels differently from us all went to a person, none was acted on: one the AI itself called unclear, one where a fee written in words ("twelve hundred dollars") was not found as a number, one where "not interested" in exclusivity was not a number to check.
-- The checks were written before this measurement and were not tuned on these replies.
+- The code checks stop all three. The price is that some replies go to a person instead of being handled alone. When Matchpoint does act alone, it was right every time.
+- The first run was honest: the checks were written before it. It showed two general gaps, a fee written in words ("twelve hundred dollars") and refusing exclusivity outright ("not interested in exclusivity"). We fixed both in general form (any amount in words, any common way of refusing), not for those sentences. Because the fixes came from studying this set, the second row flatters it; `eval/fresh.json` (below) is the clean test.
+
+**Fresh set.** `eval/fresh.json` holds 40 messier replies (typos, emoji, slang, email threads with quoted history and signatures, amounts like "3 grand") written after the fixes and before any measurement on them. Like the held-out set, they were written for the project, not taken from real creators. Their results appear under **Test results** in the app once measured.
 
 **Shortlist:** 0 hard-rule violations in 285 picks (29 from the 24 kit creators, 256 from 1,000 randomly generated creators), re-checked by separate code. As a sanity check, removing the availability rule from the shortlist makes the checker report 144 violations.
 
-The held-out set (`eval/heldout.json`) was written by the build team, not taken from real creators. Team-written replies can be added in `eval/team.json` with the same fields.
+The held-out and fresh sets were written for the project (with Claude), not taken from real creators: we looked for real creator replies to brand offers in public posts, but none we could reach quoted them word for word, and we would rather label synthetic data than present it as real. Team-written replies can be added in `eval/team.json` with the same fields.
 
 ## Limits and honest notes
 

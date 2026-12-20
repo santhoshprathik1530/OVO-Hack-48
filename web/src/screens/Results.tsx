@@ -8,6 +8,8 @@ type Row = {
 };
 type Res = {
   available: boolean; measured_at?: string; model?: string | null; replies?: number; team_replies?: number; readers?: Row[]; note?: string;
+  fresh?: { replies: number; note: string; readers: Row[] } | null;
+  speed?: Record<string, { calls: number; median_seconds: number; max_seconds: number; avg_input_tokens: number; avg_output_tokens: number }>;
   shortlist_checked?: number; shortlist_violations?: number; shortlist_pools?: Record<string, { creators: number; eligible_picks: number }>;
 };
 
@@ -28,21 +30,25 @@ export function Results() {
       {!res ? <p>Loading…</p> : !res.available ? <p>No results measured yet. Run <code>python -m eval.run</code>.</p> : (
         <>
           <p className="m label-s">{res.replies} replies{res.team_replies ? ` · ${res.team_replies} written by the team` : ""} · measured {res.measured_at}</p>
-          <table className="terms">
-            <thead><tr><th>Reader</th><th>Intent right</th><th>Acts without a human</th><th>Right when acting alone</th><th>False confirmations</th></tr></thead>
-            <tbody>{(res.readers ?? []).map((r) => r.n ? (
-              <tr key={r.key}><th scope="row">{r.reader}</th><td>{pct(r.intent_accuracy)}</td><td>{pct(r.coverage)} <span className="hint">({r.acting_alone} of {r.n})</span></td>
-                <td>{pct(r.accuracy_when_acting)}</td><td><strong>{r.false_confirmations}</strong> <span className="hint">of {r.no_acceptance_cases}</span></td></tr>
-            ) : (
-              <tr key={r.key}><th scope="row">{r.reader}</th><td colSpan={4} className="hint">Not measured: {r.not_measured}</td></tr>
-            ))}</tbody>
-          </table>
+          <ReaderTable rows={res.readers ?? []} />
           <p className="hint">A false confirmation is a deal the reader would confirm although the creator did not accept the current offer version: a conditional yes, a yes to an older version, or a no.</p>
           <Kicker>Shortlist</Kicker>
           <p><strong>{res.shortlist_violations}</strong> hard-rule violations in {res.shortlist_checked} eligible picks, re-checked by separate code
             {res.shortlist_pools && <> ({Object.entries(res.shortlist_pools).map(([k, v]) => `${v.eligible_picks} from ${v.creators} ${k === "kit" ? "kit" : "randomly generated"} creators`).join(", ")})</>}.</p>
           {res.note && <p className="hint">{res.note}</p>}
           <Caught readers={res.readers ?? []} />
+          {res.fresh && res.fresh.readers.some((r) => r.n) && (
+            <>
+              <Kicker>Fresh replies</Kicker>
+              <p className="m label-s">{res.fresh.replies} messier replies, written after the last fixes and measured once</p>
+              <ReaderTable rows={res.fresh.readers} />
+              <p className="hint">{res.fresh.note}</p>
+            </>
+          )}
+          {res.speed && Object.keys(res.speed).length > 0 && (
+            <p className="hint">Speed per reply (median, one model call): {Object.entries(res.speed).map(([k, v]) =>
+              `${k === "alt" ? "smaller model" : "main model"} ${v.median_seconds}s (slowest ${v.max_seconds}s), about ${v.avg_input_tokens + v.avg_output_tokens} tokens`).join(" · ")}.</p>
+          )}
         </>
       )}
       <HowItWorks />
@@ -66,7 +72,9 @@ function Caught({ readers }: { readers: Row[] }) {
       <p>The AI alone would have confirmed <strong>{ai.false_confirmations}</strong> deal{ai.false_confirmations === 1 ? "" : "s"} the creator never agreed to.
         With the code checks: <strong>{sys.false_confirmations}</strong>. The price: {toPerson} of {sys.n} replies go to a person instead of being handled alone.
         When Matchpoint acts alone it was right {pct(sys.accuracy_when_acting)} of the time.</p>
-      <p className="hint">We wrote the checks before measuring and did not tune them on these replies.</p>
+      <p className="hint">The first run used checks written beforehand (93% intent right, 0 false confirmations, 71% handled alone).
+        We then fixed two general gaps it showed: fees written in words, and refusing exclusivity outright. The numbers above
+        include those fixes, so they flatter this set a little. The fresh replies below are the clean test.</p>
     </div>
   );
 }
@@ -74,8 +82,8 @@ function Caught({ readers }: { readers: Row[] }) {
 const READ_EXAMPLE = `curl -X POST https://ovo-hack-48-matchpoint.vercel.app/api/read \\
   -H 'content-type: application/json' \\
   -d '{"text": "Love it! Happy to do the three Reels for $3,000.",
-       "offer": {"fee_cents": 300000, "deliverables": 3, "usage_rights": "organic",
-                 "exclusivity_days": 60, "due_date": "2027-01-15"},
+       "offer": {"fee_cents": 300000, "deliverables": 3, "usage": "organic",
+                 "exclusivity_days": 60, "deadline": "2027-01-15"},
        "reply_version": 1, "current_version": 2}'`;
 
 const READ_ANSWER = `"label": "Yes",
@@ -102,5 +110,19 @@ function HowItWorks() {
       <pre className="code out">{READ_ANSWER}</pre>
       <p className="hint">Also: <code>POST /api/shortlist</code>, <code>POST /api/lineup</code> (best group for a budget), <code>POST /api/solve</code> (offers that work for both sides).</p>
     </div>
+  );
+}
+
+function ReaderTable({ rows }: { rows: Row[] }) {
+  return (
+    <table className="terms">
+      <thead><tr><th>Reader</th><th>Intent right</th><th>Acts without a human</th><th>Right when acting alone</th><th>False confirmations</th></tr></thead>
+      <tbody>{rows.map((r) => r.n ? (
+        <tr key={r.key}><th scope="row">{r.reader}</th><td>{pct(r.intent_accuracy)}</td><td>{pct(r.coverage)} <span className="hint">({r.acting_alone} of {r.n})</span></td>
+          <td>{pct(r.accuracy_when_acting)}</td><td><strong>{r.false_confirmations}</strong> <span className="hint">of {r.no_acceptance_cases}</span></td></tr>
+      ) : (
+        <tr key={r.key}><th scope="row">{r.reader}</th><td colSpan={4} className="hint">Not measured: {r.not_measured}</td></tr>
+      ))}</tbody>
+    </table>
   );
 }

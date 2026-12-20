@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useApp } from "../store";
 import { campaignTotals } from "../campaign";
 import { creatorStatus } from "./status";
-import type { Deal } from "../types";
+import type { AppState, Deal } from "../types";
 import { TERM_ROWS, termValue } from "../format";
 import { Arrow } from "./ui";
 
@@ -24,6 +24,10 @@ export function NextStep() {
   const d = s.deals[cid]?.deal;
   const btn = (text: string, onClick: () => void) => <button className="btn k sm" onClick={onClick}>{text} <Arrow /></button>;
   if (s.screen === "home") {
+    if (s.posted && s.contacted.length && brief) {
+      const t = campaignTotals(s, brief);
+      return <Banner kind="todo" lead="Next">{brief.brand}’s campaign is under way: {t.agreedCount} of {t.wanted} creators agreed. Open it.{btn("Open campaign", () => go("brief"))}</Banner>;
+    }
     return s.posted
       ? <Banner kind="todo" lead="Next">Halden Athletic sent a new campaign. Open it.{btn("Open campaign", () => go("brief"))}</Banner>
       : <Banner kind="todo" lead="Next">No new campaigns yet. In the demo, post one as the brand.{btn("View as Halden Athletic", () => patch({ role: "brand" }))}</Banner>;
@@ -34,17 +38,21 @@ export function NextStep() {
   if (s.screen === "brief" && brief) {
     const t = campaignTotals(s, brief);
     const fresh = s.contacted.filter((id) => creatorStatus(s, id)[0] === "New reply");
-    const declined = s.contacted.filter((id) => s.deals[id]?.deal.status === "declined");
     const name = (id: string) => creator(id)?.name.split(" ")[0];
+    const lostWhy = lostText(s, name);
     const open = (id: string) => btn(`Open ${name(id)}`, () => go("reply", id));
     if (t.agreedCount >= t.wanted) return <Banner kind="done" lead="Done ✓">All {t.wanted} spots agreed.</Banner>;
     if (fresh.length) return <Banner kind="todo" lead="Next">{fresh.length} new {fresh.length === 1 ? "reply" : "replies"}. Click <strong>Read all</strong> below.</Banner>;
-    if (t.open > 0 && declined.length && !s.approvals.some((a) => a.kind === "fewer_creators" && a.status === "open"))
-      return <Banner kind="todo" lead="Next">{declined.map(name).join(" and ")} said no. Fill the spot: options are below the list.</Banner>;
+    if (t.open > 0 && lostWhy && !s.approvals.some((a) => a.kind === "fewer_creators" && a.status === "open"))
+      return <Banner kind="todo" lead="Next">{lostWhy}. Fill the spot: options are below the list.</Banner>;
     const counter = s.contacted.find((id) => s.deals[id]?.deal.status === "countered");
     if (counter) return <Banner kind="todo" lead="Next">{name(counter)} countered. Open {name(counter)} to negotiate.{open(counter)}</Banner>;
     const confirm = s.contacted.find((id) => ["question_open", "needs_clarification", "needs_reconfirmation"].includes(s.deals[id]?.deal.status ?? ""));
     if (confirm) return <Banner kind="todo" lead="Next">{name(confirm)} needs an answer before anything is agreed.{open(confirm)}</Banner>;
+    const quiet = s.contacted.filter((id) => ["Waiting", "Followed up"].includes(creatorStatus(s, id)[0]));
+    const unnudged = quiet.filter((id) => !s.nudged[id]);
+    if (unnudged.length) return <Banner kind="todo" lead="Next">{unnudged.map(name).join(" and ")} {unnudged.length === 1 ? "hasn’t" : "haven’t"} replied. Send a follow-up from the row.</Banner>;
+    if (quiet.length) return <Banner kind="todo" lead="Next">Followed up with {quiet.map(name).join(" and ")}. Still nothing? Mark <strong>No reply</strong> and fill the spot.</Banner>;
     return <Banner kind="todo" lead="Next">Waiting for replies. {t.agreedCount} of {t.wanted} spots agreed.</Banner>;
   }
   if (!c || !d) return <Banner kind="todo" lead="Next">Pick a creator: <strong>Open</strong> on the shortlist.</Banner>;
@@ -97,14 +105,14 @@ export function RoleBanner() {
     hint = !s.posted ? "Next: check the brief and post the campaign." : open ? `Next: approve or decline ${open === 1 ? "the request" : `${open} requests`}.` : "";
   }
   return (
-    <Banner kind="role" lead="Viewing as" action={<button className="btn w sm" onClick={() => patch({ role: "manager" })}>Back to talent manager</button>}>
+    <Banner kind="role" lead="Viewing as" action={<button className="btn w sm" onClick={() => patch({ role: null })}>Back to main screen</button>}>
       <strong>{who}.</strong> This is what they see. {hint}
     </Banner>
   );
 }
 
 /** The payoff: final agreed terms. */
-export function DealDone({ deal, format, who }: { deal: Deal; format: string; who: string }) {
+export function DealDone({ deal, format, who, manager = false }: { deal: Deal; format: string; who: string; manager?: boolean }) {
   const v = deal.versions.find((x) => x.version === deal.confirmed_version);
   if (deal.status !== "confirmed" || !v) return null;
   return (
@@ -114,6 +122,42 @@ export function DealDone({ deal, format, who }: { deal: Deal; format: string; wh
       <dl className="tl">
         {TERM_ROWS.map((r) => <div key={r.key}><dt className="m">{r.label}</dt><dd>{termValue(v.terms, r.key, format)}</dd></div>)}
       </dl>
+      {manager && <DealSummary deal={deal} format={format} />}
     </section>
   );
+}
+
+/** What the manager hands on once a deal is agreed: proof of the yes and the next steps. */
+function DealSummary({ deal, format }: { deal: Deal; format: string }) {
+  const { s, brief } = useApp();
+  const [copied, setCopied] = useState(false);
+  const v = deal.versions.find((x) => x.version === deal.confirmed_version)!;
+  if (!brief) return null;
+  const r = s.readings[deal.creator_id];
+  const quote = r && r.reading.label === "Yes" && !r.reading.stale && r.replyVersion === v.version ? r.reading.evidence[0]?.quote : null;
+  const how = quote ? `${deal.creator_name} wrote: “${quote}”` : `${deal.creator_name} accepted version ${v.version} in Matchpoint.`;
+  const due = termValue(v.terms, "deadline", format);
+  const steps = [`Send the contract for offer version ${v.version}, exactly as agreed.`,
+    `Share the creative brief: ${brief.creative_requirements.join("; ")}.`, `Content due ${due}.`];
+  const text = [`${brief.brand} × ${deal.creator_name}: deal agreed on offer version ${v.version}.`,
+    ...TERM_ROWS.map((row) => `${row.label}: ${termValue(v.terms, row.key, format)}`), how, "Next:", ...steps.map((x, i) => `${i + 1}. ${x}`)].join("\n");
+  return (
+    <div className="summary">
+      <p className="m label-s">Deal summary</p>
+      <p>{how}</p>
+      <ol>{steps.map((x) => <li key={x}>{x}</li>)}</ol>
+      <button className="btn o sm" onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true), () => setCopied(false))}>
+        {copied ? "Copied ✓" : "Copy summary"}
+      </button>
+      <p className="hint">No private numbers: only the agreed terms. The contract step is simulated in the demo.</p>
+    </div>
+  );
+}
+
+/** "Luis said no" / "Omar didn’t reply" / both, for the creators whose spot is open again. */
+export function lostText(s: AppState, name: (id: string) => string | undefined): string {
+  const no = s.contacted.filter((id) => s.deals[id]?.deal.status === "declined" && !s.silent.includes(id)).map(name);
+  const quiet = s.contacted.filter((id) => s.silent.includes(id)).map(name);
+  const parts = [no.length ? `${no.join(" and ")} said no` : "", quiet.length ? `${quiet.join(" and ")} didn’t reply` : ""].filter(Boolean);
+  return parts.join("; ");
 }

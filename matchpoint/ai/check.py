@@ -75,7 +75,10 @@ def check_reading(ai: AiReading, text: str, current: Terms, *, reply_version: in
                 reasons.append("Dropped a fee the quote does not state.")
         elif ch.term in ("deliverables", "exclusivity_days") and ch.value_number is not None:
             n = int(ch.value_number)
-            zero_words = ("drop", "no exclusiv", "without exclusiv", "remove", "skip", "waive")
+            zero_words = ("drop", "no exclusiv", "without exclusiv", "remove", "skip", "waive",
+                          "not interested in exclusiv", "not doing exclusiv", "pass on exclusiv",
+                          "can't do exclusiv", "cannot do exclusiv", "won't do exclusiv", "don't do exclusiv",
+                          "can’t do exclusiv", "won’t do exclusiv", "don’t do exclusiv")
             if n in ints_in(joined) or (n == 0 and any(w in joined.lower() for w in zero_words)):
                 if ch.term == "deliverables":
                     global_changes.deliverables = n

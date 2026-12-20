@@ -7,14 +7,19 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 
 from ..models import AiReading, Reading, Terms
 from ..money import fmt_date, fmt_money
+from .clean import main_part
 from .check import check_reading
 
 MODEL = os.environ.get("MATCHPOINT_MODEL", "")  # set in .env or the host settings; see README
 EFFORT = os.environ.get("MATCHPOINT_EFFORT", "low")
+# Optional smaller model, used only by the evaluation to compare readers (never by the demo).
+ALT_MODEL = os.environ.get("MATCHPOINT_ALT_MODEL", "")
+ALT_EFFORT = os.environ.get("MATCHPOINT_ALT_EFFORT", "")   # empty: send no effort setting
 FIXTURES = Path(__file__).with_name("fixtures.json")
 
 SYSTEM = """You read replies from social media creators to a brand's sponsorship offer, for a talent manager.
@@ -57,26 +62,30 @@ class ReaderUnavailable(RuntimeError):
     """The live model could not be used (no key, network, refusal or invalid output)."""
 
 
-def read_live(text: str, offer: Terms, fmt: str = "Reel") -> AiReading:
+def read_live(text: str, offer: Terms, fmt: str = "Reel", *, alt: bool = False, usage: dict | None = None) -> AiReading:
     try:
         import anthropic
     except ImportError as e:  # pragma: no cover
         raise ReaderUnavailable("anthropic package not installed") from e
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise ReaderUnavailable("No API key configured.")
-    if not MODEL:
-        raise ReaderUnavailable("No model configured (set MATCHPOINT_MODEL).")
+    model, effort = (ALT_MODEL, ALT_EFFORT) if alt else (MODEL, EFFORT)
+    if not model:
+        raise ReaderUnavailable("No smaller model configured (set MATCHPOINT_ALT_MODEL)." if alt
+                                else "No model configured (set MATCHPOINT_MODEL).")
     client = anthropic.Anthropic(max_retries=2, timeout=60)
+    extra = {"output_config": {"effort": effort}} if effort else {}
+    t0 = time.perf_counter()
     try:
         resp = client.beta.messages.parse(
-            model=MODEL,
+            model=model,
             max_tokens=8000,
             system=SYSTEM,
             messages=[{"role": "user", "content": f"{_offer_text(offer, fmt)}\n\n<creator_message>\n{text}\n</creator_message>"}],
             output_format=AiReading,
-            output_config={"effort": EFFORT},
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
+            **extra,
         )
     except anthropic.RateLimitError as e:
         raise ReaderUnavailable("The AI service is rate-limited. Try again shortly.") from e
@@ -86,6 +95,9 @@ def read_live(text: str, offer: Terms, fmt: str = "Reel") -> AiReading:
         raise ReaderUnavailable("Could not reach the AI service.") from e
     except Exception as e:  # invalid structured output after validation, etc.
         raise ReaderUnavailable(f"The AI reading could not be validated: {type(e).__name__}.") from e
+    if usage is not None:
+        usage.update(seconds=round(time.perf_counter() - t0, 2), input_tokens=resp.usage.input_tokens,
+                     output_tokens=resp.usage.output_tokens)
     if resp.stop_reason == "refusal":
         raise ReaderUnavailable("The model declined to read this message.")
     if resp.parsed_output is None:
@@ -102,7 +114,10 @@ def read_reply(text: str, offer: Terms, *, fmt: str = "Reel", reply_version: int
         ai, source = AiReading(**fx["reading"]), "fixture"
     elif mode == "fixture":
         raise ReaderUnavailable("No fixture recorded for this message.")
-    else:
-        ai, source = read_live(text, offer, fmt), "ai"
-    return check_reading(ai, text, offer, reply_version=reply_version, current_version=current_version,
-                         reply_id=reply_id, source=source)
+    body, cut = main_part(text)
+    if not fx:
+        ai, source = read_live(body, offer, fmt), "ai"
+    reading = check_reading(ai, body, offer, reply_version=reply_version, current_version=current_version,
+                            reply_id=reply_id, source=source)
+    reading.ignored_from = cut
+    return reading

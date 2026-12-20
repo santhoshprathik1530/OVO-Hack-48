@@ -5,6 +5,7 @@ import { useApp } from "../store";
 import type { Lineup, Pick } from "../types";
 import { money } from "../format";
 import { Arrow, Btn, Private } from "./ui";
+import { lostText } from "./guide";
 
 const $ = (c: number | null | undefined) => <Private who="Brand only" quiet>{money(c)}</Private>;
 
@@ -38,11 +39,11 @@ export function useLineup(): Lineup | null {
   useEffect(() => {
     if (!brief || !s.kit) return;
     const h = setTimeout(() => {
-      api.lineup(brief, s.kit!.creators, t!.keep, s.declined).then(setLineup).catch(() => setLineup(null));
+      api.lineup(brief, s.kit!.creators, t!.keep, [...s.declined, ...s.silent]).then(setLineup).catch(() => setLineup(null));
     }, 150);
     return () => clearTimeout(h);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brief, s.kit, s.declined, keyKeep]);
+  }, [brief, s.kit, s.declined, s.silent, keyKeep]);
   return lineup;
 }
 
@@ -70,8 +71,9 @@ export function FillSpot() {
   const lineup = useLineup();
   if (!brief || !s.kit) return null;
   const t = campaignTotals(s, brief);
-  const lost = s.contacted.filter((id) => s.deals[id]?.deal.status === "declined");
+  const lost = s.contacted.filter((id) => s.deals[id]?.deal.status === "declined" || s.silent.includes(id));
   if (t.open === 0 || lost.length === 0 || !lineup) return null;
+  if ([...lineup.kept].sort().join() !== Object.keys(t.keep).sort().join()) return null;   // still recomputing
   const pending = s.approvals.find((a) => a.kind === "fewer_creators" && a.status === "open");
   const who = (id: string) => creator(id)!.name.split(" ")[0];
   const committed = t.agreed + t.talks;
@@ -81,7 +83,7 @@ export function FillSpot() {
   const invite = (p: Pick) => run(`Sending the offer to ${creator(p.creator_id)!.name}`, () => sendOffers([p.creator_id]));
   const ask = () => patch((p) => ({
     approvals: [...p.approvals, { id: `a${p.approvals.length + 1}`, creator_id: lost[lost.length - 1], kind: "fewer_creators", amount_cents: 0, status: "open",
-      text: `${lost.map(who).join(" and ")} said no. Go ahead with ${t.wanted - 1} creators instead of ${t.wanted}? The campaign total would be ${money(committed)} of ${money(t.budget)}.` }],
+      text: `${lostText(s, who)}. Go ahead with ${t.wanted - 1} creators instead of ${t.wanted}? The campaign total would be ${money(committed)} of ${money(t.budget)}.` }],
     log: [...p.log, `Asked ${brief.brand} to go ahead with ${t.wanted - 1} creators (simulated).`],
   }));
   const flag = (p: Pick) => p.flags.find((f) => !f.startsWith("Gap")) ?? "No known conflicts with the offer.";

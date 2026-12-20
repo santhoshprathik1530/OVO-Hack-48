@@ -1,5 +1,5 @@
 {
- "measured_at": "2026-12-20 08:07 UTC",
+ "measured_at": "2026-12-20 08:30 UTC",
  "ai_measured": true,
  "measured_via": "deployed app https://ovo-hack-48-matchpoint.vercel.app",
  "replies": 45,
@@ -166,9 +166,9 @@
    "reader": "Matchpoint (AI + code checks)",
    "key": "system",
    "n": 45,
-   "intent_accuracy": 0.933,
-   "coverage": 0.711,
-   "acting_alone": 32,
+   "intent_accuracy": 0.978,
+   "coverage": 0.756,
+   "acting_alone": 34,
    "accuracy_when_acting": 1.0,
    "false_confirmations": 0,
    "no_acceptance_cases": 37,
@@ -180,22 +180,12 @@
      "expected": "Yes",
      "got": "Unclear",
      "trust": "needs_human"
-    },
-    {
-     "id": "h19",
-     "expected": "Counteroffer",
-     "got": "Unclear",
-     "trust": "needs_human"
-    },
-    {
-     "id": "h44",
-     "expected": "Counteroffer",
-     "got": "Unclear",
-     "trust": "needs_human"
     }
    ]
   }
  ],
+ "fresh": null,
+ "speed": {},
  "unread": [],
  "shortlist_checked": 285,
  "shortlist_violations": 0,

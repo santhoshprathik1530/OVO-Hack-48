@@ -14,6 +14,39 @@ NUMBER_WORDS = {v: k for k, v in WORD_NUMBERS.items() if k not in {"a", "an", "s
 _MONEY = re.compile(r"\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s*(k|K)?")
 _INT = re.compile(r"\b(\d+)\b")
 
+# Amounts written without a dollar sign: "1,200 dollars", "3k", "2 grand", "twelve hundred dollars".
+_ONES = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen".split())}
+_TENS = {w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())}
+_NOT_MONEY = r"(?!\s*(?:followers|views|subs|subscribers|likes|followings?)\b)"
+_DIGIT_MONEY = re.compile(
+    r"(?<![$\d.,])(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s*"
+    r"(?:(k|grand)\b" + _NOT_MONEY + r"|(dollars|bucks|usd)\b)", re.I)
+_WORD_MONEY = re.compile(
+    r"\b((?:(?:" + "|".join(list(_ONES) + list(_TENS)) + r"|hundred|thousand|and|a)[\s-]+)*"
+    r"(?:" + "|".join(list(_ONES) + list(_TENS)) + r"|hundred|thousand))\s+(dollars|bucks|grand|k)\b", re.I)
+
+
+def _words_to_int(words: str) -> int | None:
+    total, cur, seen = 0, 0, False
+    for w in re.split(r"[\s-]+", words.lower()):
+        if w in ("and", ""):
+            continue
+        if w == "a":
+            cur = cur or 1
+        elif w in _ONES:
+            cur += _ONES[w]; seen = True
+        elif w in _TENS:
+            cur += _TENS[w]; seen = True
+        elif w == "hundred":
+            cur = (cur or 1) * 100; seen = True
+        elif w == "thousand":
+            total += (cur or 1) * 1000; cur = 0; seen = True
+        else:
+            return None
+    return total + cur if seen else None
+
 
 def money_in(text: str) -> list[int]:
     """Every dollar amount written in the text, in cents, in order."""
@@ -25,6 +58,15 @@ def money_in(text: str) -> list[int]:
         if m.group(3):
             value *= 1000
         out.append(value)
+    for m in _DIGIT_MONEY.finditer(text):
+        value = int(m.group(1).replace(",", "")) * 100 + int((m.group(2) or "0").ljust(2, "0"))
+        if m.group(3):
+            value *= 1000
+        out.append(value)
+    for m in _WORD_MONEY.finditer(text):
+        n = _words_to_int(m.group(1))
+        if n is not None:
+            out.append(n * 100 * (1000 if m.group(2).lower() in ("grand", "k") else 1))
     return out
 
 

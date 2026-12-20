@@ -21,6 +21,7 @@ from pathlib import Path
 
 from matchpoint.adapter.kit import load_kit
 from matchpoint.ai.check import ai_only_reading, check_reading
+from matchpoint.ai.clean import main_part
 from matchpoint.ai.keywords import keyword_reading
 from matchpoint.ai.reader import MODEL, ReaderUnavailable, fixture_key, load_fixtures, read_live
 from matchpoint.match.ranker import shortlist
@@ -28,14 +29,16 @@ from matchpoint.models import AiReading, Brief, Creator, Reading
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "eval" / "cache"
-READERS = ["keywords", "ai_only", "system"]
-NAMES = {"keywords": "Keyword rules", "ai_only": "AI alone (no checks)", "system": "Matchpoint (AI + code checks)"}
+READERS = ["keywords", "ai_only", "system", "alt_only", "alt_system"]
+NAMES = {"keywords": "Keyword rules", "ai_only": "AI alone (no checks)", "system": "Matchpoint (AI + code checks)",
+         "alt_only": "Smaller model alone (no checks)", "alt_system": "Matchpoint with the smaller model"}
+SETS = {"heldout": "heldout.json", "fresh": "fresh.json"}
 
 
-def load_replies() -> list[dict]:
-    out = json.loads((ROOT / "eval" / "heldout.json").read_text(encoding="utf-8"))["replies"]
+def load_replies(name: str = "heldout") -> list[dict]:
+    out = json.loads((ROOT / "eval" / SETS[name]).read_text(encoding="utf-8"))["replies"]
     team = ROOT / "eval" / "team.json"
-    if team.exists():
+    if name == "heldout" and team.exists():
         out += [dict(r, source="team") for r in json.loads(team.read_text(encoding="utf-8"))["replies"]]
     # Guard against leakage: nothing held out may be a demo fixture or an Arena input.
     seen = set(load_fixtures()) | {fixture_key(r["text"]) for r in
@@ -46,23 +49,29 @@ def load_replies() -> list[dict]:
     return out
 
 
-def ai_reading(text: str, brief: Brief, remote: str | None = None) -> AiReading:
+def ai_reading(text: str, brief: Brief, remote: str | None = None, alt: bool = False) -> tuple[AiReading, dict]:
+    """The model's raw reading of one reply (cached), and its timing and tokens when this run made the call."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    tag = "remote" if remote else hashlib.sha256(MODEL.encode()).hexdigest()[:8]
+    tag = ("remote" if remote else hashlib.sha256(MODEL.encode()).hexdigest()[:8]) + ("-alt" if alt else "")
     f = CACHE / f"{tag}-{fixture_key(text)[:24]}.json"
     if f.exists():
-        return AiReading(**json.loads(f.read_text(encoding="utf-8")))
-    ai = read_remote(text, brief, remote) if remote else read_live(text, brief.offer, brief.format)
-    f.write_text(json.dumps(ai.model_dump(), ensure_ascii=False), encoding="utf-8")
-    return ai
+        data = json.loads(f.read_text(encoding="utf-8"))
+        return (AiReading(**data["ai"]), data.get("usage", {})) if "ai" in data else (AiReading(**data), {})
+    if remote:
+        ai, usage = read_remote(text, brief, remote, alt)
+    else:
+        usage = {}
+        ai = read_live(main_part(text)[0], brief.offer, brief.format, alt=alt, usage=usage)
+    f.write_text(json.dumps({"ai": ai.model_dump(), "usage": usage}, ensure_ascii=False), encoding="utf-8")
+    return ai, usage
 
 
-def read_remote(text: str, brief: Brief, base: str) -> AiReading:
+def read_remote(text: str, brief: Brief, base: str, alt: bool = False) -> tuple[AiReading, dict]:
     """Read through a deployed Matchpoint (its own key and model), keeping the model's raw reading."""
     import urllib.error
     import urllib.request
     body = json.dumps({"text": text, "offer": brief.offer.model_dump(), "format": brief.format,
-                       "mode": "live", "include_ai": True}).encode()
+                       "mode": "live", "include_ai": True, "reader": "alt" if alt else "main"}).encode()
     req = urllib.request.Request(base.rstrip("/") + "/api/read", data=body, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
@@ -71,7 +80,7 @@ def read_remote(text: str, brief: Brief, base: str) -> AiReading:
         raise ReaderUnavailable(f"HTTP {e.code}: {e.read()[:200]!r}") from e
     if "ai" not in out:
         raise ReaderUnavailable("The deployed app did not return a raw reading (needs include_ai support).")
-    return AiReading(**out["ai"])
+    return AiReading(**out["ai"]), out.get("usage", {})
 
 
 def acts_alone(r: Reading) -> bool:
@@ -166,38 +175,82 @@ def check_shortlists(kit, extra: int) -> dict:
             "shortlist_pools": {k: {"creators": len(v), "eligible_picks": per_pool.get(k, 0)} for k, v in pools.items()}}
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--no-ai", action="store_true", help="Skip the model; measure keywords and shortlist only")
-    ap.add_argument("--random-creators", type=int, default=1000)
-    ap.add_argument("--remote", help="Read through a deployed Matchpoint, e.g. https://ovo-hack-48-matchpoint.vercel.app")
-    args = ap.parse_args()
+def speed(usages: list[dict]) -> dict | None:
+    u = [x for x in usages if x.get("seconds")]
+    if not u:
+        return None
+    secs = sorted(x["seconds"] for x in u)
+    return {"calls": len(u), "median_seconds": secs[len(secs) // 2], "max_seconds": secs[-1],
+            "avg_input_tokens": round(sum(x["input_tokens"] for x in u) / len(u)),
+            "avg_output_tokens": round(sum(x["output_tokens"] for x in u) / len(u))}
 
-    kit = load_kit()
-    replies = load_replies()
-    use_ai = not args.no_ai and (bool(args.remote) or (bool(os.environ.get("ANTHROPIC_API_KEY")) and bool(MODEL)))
+
+def measure(replies: list[dict], kit, args, use_ai: bool) -> tuple[list[dict], list[str], dict]:
     rows: dict[str, list] = {k: [] for k in READERS}
     unread: list[str] = []
+    usages: dict[str, list] = {"main": [], "alt": []}
+    passes = [("main", False)] + ([("alt", True)] if args.alt else [])
     for x in replies:
         b = kit.brief(x["brief_id"])
         rows["keywords"].append((x, keyword_reading(x["text"], x["id"])))
         if not use_ai:
             continue
-        try:
-            ai = ai_reading(x["text"], b, args.remote)
-        except ReaderUnavailable as e:
-            unread.append(f"{x['id']}: {e}")
-            continue
-        rows["ai_only"].append((x, ai_only_reading(ai, x["text"], b.offer, x["id"])))
-        rows["system"].append((x, check_reading(ai, x["text"], b.offer, reply_version=x["offer_version"],
-                                                current_version=x["current_version"], reply_id=x["id"], source="ai")))
-
+        body = main_part(x["text"])[0]   # the app reads only the new part of a pasted email
+        for name, alt in passes:
+            try:
+                ai, usage = ai_reading(x["text"], b, args.remote, alt)
+            except ReaderUnavailable as e:
+                unread.append(f"{x['id']} ({name}): {e}")
+                continue
+            usages[name].append(usage)
+            k_only, k_sys = ("alt_only", "alt_system") if alt else ("ai_only", "system")
+            rows[k_only].append((x, ai_only_reading(ai, body, b.offer, x["id"])))
+            rows[k_sys].append((x, check_reading(ai, body, b.offer, reply_version=x["offer_version"],
+                                                 current_version=x["current_version"], reply_id=x["id"], source="ai")))
     readers = []
     for k in READERS:
+        if k.startswith("alt") and not args.alt:
+            continue
         if rows[k]:
             readers.append({"reader": NAMES[k], "key": k, **score(rows[k])})
         else:
             readers.append({"reader": NAMES[k], "key": k, "n": 0, "not_measured": "No API key or model configured in this run" if not use_ai else "Every model call failed"})
+    return readers, unread, {k: v for k, v in (("main", speed(usages["main"])), ("alt", speed(usages["alt"]))) if v}
+
+
+def show(title: str, readers: list[dict]) -> None:
+    print(f"\n{title}")
+    for r in readers:
+        if r["n"]:
+            print(f"  {r['reader']:<36} n={r['n']:<3} intent {r['intent_accuracy']:.0%}  acts alone {r['coverage']:.0%}  "
+                  f"right when alone {r['accuracy_when_acting'] if r['accuracy_when_acting'] is None else format(r['accuracy_when_acting'], '.0%')}  "
+                  f"false confirmations {r['false_confirmations']}/{r['no_acceptance_cases']}")
+        else:
+            print(f"  {r['reader']:<36} not measured: {r['not_measured']}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-ai", action="store_true", help="Skip the model; measure keywords and shortlist only")
+    ap.add_argument("--random-creators", type=int, default=1000)
+    ap.add_argument("--remote", help="Read through a deployed Matchpoint, e.g. https://ovo-hack-48-matchpoint.vercel.app")
+    ap.add_argument("--alt", action="store_true", help="Also measure the optional smaller model (MATCHPOINT_ALT_MODEL)")
+    args = ap.parse_args()
+
+    kit = load_kit()
+    use_ai = not args.no_ai and (bool(args.remote) or (bool(os.environ.get("ANTHROPIC_API_KEY")) and bool(MODEL)))
+    replies = load_replies("heldout")
+    readers, unread, timing = measure(replies, kit, args, use_ai)
+    fresh = None
+    if (ROOT / "eval" / SETS["fresh"]).exists():
+        fr = load_replies("fresh")
+        f_readers, f_unread, f_timing = measure(fr, kit, args, use_ai)
+        unread += f_unread
+        for k, v in f_timing.items():   # pool timing across both sets
+            timing.setdefault(k, v)
+        fresh = {"replies": len(fr), "note": json.loads((ROOT / "eval" / SETS["fresh"]).read_text(encoding="utf-8"))["_note"],
+                 "label_counts": {l: sum(x["expected"]["label"] == l for x in fr) for l in ["Yes", "No", "Counteroffer", "Question", "Unclear"]},
+                 "readers": f_readers}
 
     team = sum(1 for x in replies if x.get("source") == "team")
     result = {
@@ -207,6 +260,8 @@ def main() -> None:
         "replies": len(replies), "team_replies": team,
         "label_counts": {l: sum(x["expected"]["label"] == l for x in replies) for l in ["Yes", "No", "Counteroffer", "Question", "Unclear"]},
         "readers": readers,
+        "fresh": fresh,
+        "speed": timing,
         "unread": unread,
         **check_shortlists(kit, args.random_creators),
         "note": ("Held-out replies written by the build team, not real creator messages"
@@ -214,14 +269,12 @@ def main() -> None:
                  "that the creator did not accept on the current offer version. Small sample: treat percentages as indicative."),
     }
     (ROOT / "eval" / "results.json").write_text(json.dumps(result, indent=1, ensure_ascii=False), encoding="utf-8")
-    for r in readers:
-        if r["n"]:
-            print(f"{r['reader']:<32} n={r['n']:<3} intent {r['intent_accuracy']:.0%}  acts alone {r['coverage']:.0%}  "
-                  f"right when alone {r['accuracy_when_acting'] if r['accuracy_when_acting'] is None else format(r['accuracy_when_acting'], '.0%')}  "
-                  f"false confirmations {r['false_confirmations']}/{r['no_acceptance_cases']}")
-        else:
-            print(f"{r['reader']:<32} not measured: {r['not_measured']}")
-    print(f"Shortlist: {result['shortlist_violations']} hard-rule violations in {result['shortlist_checked']} eligible picks")
+    show(f"Held-out set ({len(replies)} replies)", readers)
+    if fresh:
+        show(f"Fresh set ({fresh['replies']} replies)", fresh["readers"])
+    if timing:
+        print("\nSpeed:", json.dumps(timing))
+    print(f"\nShortlist: {result['shortlist_violations']} hard-rule violations in {result['shortlist_checked']} eligible picks")
     if unread:
         print("Unread:", *unread, sep="\n  ")
 

@@ -12,6 +12,8 @@ export function creatorStatus(s: AppState, id: string): [string, string] {
   if (!d) return ["Not contacted", "none"];
   const last = [...s.inbox].reverse().find((m) => m.creator_id === id);
   if (last && s.readings[id]?.text !== last.text && d.deal.status !== "confirmed") return ["New reply", "new"];
+  if (s.silent?.includes(id)) return ["No reply", "declined"];
+  if (s.nudged?.[id] && (d.deal.status === "offered" || d.deal.status === "awaiting_creator")) return ["Followed up", "wait"];
   return STATUS[d.deal.status] ?? ["Waiting", "wait"];
 }
 

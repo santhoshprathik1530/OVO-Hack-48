@@ -45,7 +45,7 @@ export interface Reading {
   reply_id: string | null; label: Label; also: Label[]; trust: Trust; trust_reasons: string[];
   evidence: Span[]; conflicts: Span[]; packages: CheckedPackage[]; global_changes: Terms;
   creator_max_exclusivity_days: number | null; questions: AskedQuestion[]; stale: boolean;
-  next_action: string; source: "ai" | "fixture" | "keywords" | "ai_only"; dropped_quotes: string[];
+  next_action: string; source: "ai" | "fixture" | "keywords" | "ai_only"; dropped_quotes: string[]; ignored_from?: number | null;
 }
 export interface Eligibility {
   creator_id: string; eligible: boolean; exclusions: string[]; flags: string[];
@@ -114,5 +114,7 @@ export interface AppState {
   posted: boolean;                 // the brand has posted the campaign to OVO
   memory: Memory[];
   corrections: Correction[];       // the manager overrode a reading ("Correct this")
+  nudged: Record<string, string>;  // creator id -> date a follow-up was sent
+  silent: string[];                // marked "No reply": the spot is treated as open
   log: string[];
 }

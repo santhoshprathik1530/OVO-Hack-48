@@ -79,7 +79,7 @@ export function FindMyYes() {
           {agreed ? (
             <>
               <Head sub={`${first} accepted the offer as it was, so there is nothing to negotiate.`}>{c.name}.</Head>
-              <DealDone deal={deal.deal} format={brief.format} who={first} />
+              <DealDone deal={deal.deal} format={brief.format} who={first} manager />
             </>
           ) : (
             <>
@@ -215,7 +215,7 @@ export function FindMyYes() {
             <button className="btn o sm" onClick={() => setAttempt((n) => n + 1)}>Retry</button>
           </div>
         )}
-        {confirmed && <DealDone deal={deal.deal} format={brief.format} who={first} />}
+        {confirmed && <DealDone deal={deal.deal} format={brief.format} who={first} manager />}
 
         {!confirmed && res && !res.no_deal && rec && (
           <>

@@ -179,7 +179,7 @@ export function ReplyScreen() {
               </div>
             )}
             <p className="gist b">{summary(r, c.name.split(" ")[0], saved.replyVersion, deal?.deal.status === "confirmed")}</p>
-            <Highlight text={saved.text} spans={r.evidence} conflicts={r.conflicts} />
+            <Highlight text={saved.text} spans={r.evidence} conflicts={r.conflicts} ignoredFrom={r.ignored_from} />
             {r.trust_reasons.length > 0 && <ul className="reasons">{r.trust_reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
             {r.dropped_quotes.length > 0 && <p className="hint">Rejected quotes not found in the message: {r.dropped_quotes.map((q) => `“${q}”`).join(", ")}</p>}
 
@@ -234,7 +234,7 @@ export function ReplyScreen() {
                 <><p>{c.name.split(" ")[0]} countered. Find a deal that works for both sides.</p>
                   <Btn kind="r" onClick={() => go("yes")}>Negotiate <Arrow /></Btn></>
               )}
-              {deal?.deal.status === "confirmed" && <DealDone deal={deal.deal} format={brief.format} who={c.name.split(" ")[0]} />}
+              {deal?.deal.status === "confirmed" && <DealDone deal={deal.deal} format={brief.format} who={c.name.split(" ")[0]} manager />}
               {r.label === "Yes" && deal?.deal.status !== "confirmed" && (
                 <p>{r.stale ? <>This yes is to an older offer (v{saved.replyVersion}). The current offer is v{cur?.version}, so nothing is agreed yet.</> : <>Nothing is agreed until the reply is checked.</>} Ask {c.name.split(" ")[0]} to confirm v{cur?.version}.</p>
               )}

@@ -332,3 +332,31 @@ def test_memory_shapes_the_opening_offer():
     assert t == OFFER and note is None
     t, note = opening_terms(OFFER, 30, [m], "c_maya", "Maya", date(2026, 12, 20))     # someone else's memory
     assert t == OFFER and note is None
+
+
+def test_money_written_in_words_and_without_dollar_sign():
+    from matchpoint.money import money_in
+    assert money_in("Deal at twelve hundred dollars.") == [120000]
+    assert money_in("three thousand five hundred bucks") == [350000]
+    assert money_in("I charge 3k for that") == [300000]
+    assert money_in("2 grand works") == [200000]
+    assert money_in("I have 3k followers") == []
+    assert money_in("$3,000 or $3,500") == [300000, 350000]
+
+
+def test_refusing_exclusivity_counts_as_zero_days():
+    from matchpoint.ai.check import check_reading
+    from matchpoint.models import AiReading, Terms
+    ai = AiReading(label="Counteroffer", accepts_current_offer_unconditionally=False, declines=False, term_changes=[{"term": "exclusivity_days", "value_number": 0, "kind": "max",
+                   "evidence": [{"quote": "Not interested in exclusivity"}]}],
+                   evidence=[{"quote": "Not interested in exclusivity"}])
+    r = check_reading(ai, "Not interested in exclusivity, but the rest sounds good.", Terms(fee_cents=100000, exclusivity_days=30))
+    assert r.label == "Counteroffer" and r.global_changes.exclusivity_days == 0
+
+
+def test_quoted_email_history_and_signature_are_not_read():
+    from matchpoint.ai.clean import main_part
+    text = "I can do 1,200 dollars.\n--\nSam\n\nOn Mon, Jan 5, 2027 at 9:12 AM Halden wrote:\n> 3 Reels for $3,000"
+    body, cut = main_part(text)
+    assert body == "I can do 1,200 dollars." and text[:cut].rstrip() == body
+    assert main_part("Sounds good!") == ("Sounds good!", None)

@@ -66,7 +66,7 @@ Each scene: **what to click**, then what to say.
 > "Halden Athletic wants four creators for a winter running jacket: $15,000 in total, $3,000 each for three Reels with 90 days of exclusivity. Its limits stay private. Halden posts the campaign."
 
 ### Scene 4 — Open the campaign (1:12)
-**Click:** **Back to talent manager** (black bar at the top) → **Open campaign** on Halden Athletic.
+**Click:** **Back to main screen** (black bar at the top) → **Talent manager** → **Open campaign** on Halden Athletic.
 > "Now the talent manager opens the new campaign."
 
 ### Scene 5 — The best four for the budget (1:17)
@@ -92,7 +92,7 @@ Each scene: **what to click**, then what to say.
 > "The answer comes first: same price, one fewer Reel, inside the brand's limits, and the campaign stays under budget. The draft never shows a private number. It goes out as version 2."
 
 ### Scene 10 — Maya accepts (2:24)
-**Click:** **View as Maya** → **Accept version 2** → **Back to talent manager** → **Shortlist**.
+**Click:** **View as Maya** → **Accept version 2** → **Back to main screen** → **Talent manager** → **Open campaign**.
 > "Maya accepts version 2. Two creators agreed, and the bar shows what's left."
 
 ### Scene 11 — The numbers (2:34)

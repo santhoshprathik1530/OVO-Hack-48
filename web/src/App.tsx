@@ -69,6 +69,7 @@ function Header() {
                 );
               })}
               <hr />
+              <button role="menuitem" onClick={() => { patch({ role: null }); setMenu(false); }}>Main screen</button>
               <button role="menuitem" onClick={async () => { setMenu(false); await reset(); }}>Reset demo <span className="m">↺</span></button>
             </div>
           )}
