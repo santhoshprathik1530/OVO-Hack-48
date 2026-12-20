@@ -10,6 +10,7 @@ import { CreatorHome } from "./screens/CreatorHome";
 import { Results } from "./screens/Results";
 import { WhoSees } from "./screens/WhoSees";
 import { NextStep, RoleBanner } from "./components/guide";
+import { ManagerHome } from "./screens/ManagerHome";
 
 const VIEWS: { role: Role; me?: string; name: string; tag: string }[] = [
   { role: "creator", me: "c_maya", name: "Maya Reyes", tag: "creator" },
@@ -23,9 +24,9 @@ function Header() {
   const current = s.role === "creator" ? creator(s.me)?.name : VIEWS.find((v) => v.role === s.role)?.name;
   const [menu, setMenu] = useState(false);
   const tabs = [
-    { id: "brief" as const, n: "1", t: "Shortlist" },
-    { id: "reply" as const, n: "2", t: "Replies" },
-    { id: "yes" as const, n: "3", t: "Negotiate" },
+    { id: "brief" as const, t: "Shortlist" },
+    { id: "reply" as const, t: "Replies" },
+    { id: "yes" as const, t: "Negotiate" },
   ];
   return (
     <header className="nav">
@@ -33,13 +34,14 @@ function Header() {
         <span className="b">Matchpoint</span>
         <span className="m tagline">OVO Hack 48 prototype</span>
       </div>
-      {s.role === "manager" && (
+      {s.role === "manager" && s.screen !== "home" && (
         <nav aria-label="Workspace">
-          {tabs.map((t) => (
-            <a key={t.id} href={`#${t.id}`} className={s.screen === t.id ? "on" : ""} aria-current={s.screen === t.id ? "page" : undefined}
-               onClick={(e) => { e.preventDefault(); go(t.id); }}>
-              <span className="m num">{t.n}</span> {t.t}
-            </a>
+          {tabs.map((t, i) => (
+            <span key={t.id} className="step">
+              {i > 0 && <span className="sep" aria-hidden>→</span>}
+              <a href={`#${t.id}`} className={s.screen === t.id ? "on" : ""} aria-current={s.screen === t.id ? "page" : undefined}
+                 onClick={(e) => { e.preventDefault(); go(t.id); }}>{t.t}</a>
+            </span>
           ))}
         </nav>
       )}
@@ -76,18 +78,24 @@ function Header() {
 }
 
 function CampaignBar() {
-  const { s, brief, creator } = useApp();
-  if (!brief) return null;
+  const { s, brief, creator, go } = useApp();
+  if (!brief || s.screen === "home") return null;
   const d = s.deals[s.creatorId];
   const c = creator(s.creatorId);
   const v = d?.deal.versions[d.deal.versions.length - 1];
   return (
     <section className="bar" aria-label="Campaign status">
       <div>
-        <p className="m">N°01 · {brief.brand}</p>
+        <label className="camp-pick">
+          <span className="m">Campaign</span>
+          <select value={brief.id} onChange={(e) => e.target.value === "home" && go("home")} aria-label="Campaign">
+            <option value={brief.id}>{brief.brand} · {brief.campaign}</option>
+            <option value="home">← All campaigns</option>
+          </select>
+        </label>
         <p className="b big">{brief.campaign}.</p>
       </div>
-      {d && c && (
+      {d && c && s.screen !== "brief" && (
         <dl>
           <div><dt className="m">Creator</dt><dd>{c.name}</dd></div>
           <div><dt className="m">Offer</dt><dd>v{v?.version}</dd></div>
@@ -120,6 +128,7 @@ export default function App() {
               <button className="btn o sm" onClick={() => setError(null)}>Dismiss</button>
             </div>
           )}
+          {s.role === "manager" && s.screen === "home" && <ManagerHome />}
           {s.role === "manager" && s.screen === "brief" && <BriefScreen />}
           {s.role === "manager" && s.screen === "reply" && <ReplyScreen />}
           {s.role === "manager" && s.screen === "yes" && <FindMyYes />}

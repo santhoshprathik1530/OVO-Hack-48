@@ -68,8 +68,10 @@ export function CreatorHome() {
   return (
     <div className="screen creator">
       <section className="col">
-        <Kicker n="1">Your profile</Kicker>
+        <Kicker>Your profile</Kicker>
         <Head sub="Your minimum rate is private. Brands never see it.">{me.name}.</Head>
+        <p className="m label-s">Your details</p>
+        <Profile c={me} onChange={updateCreator} />
         <div className="saved">
           <p className="m label-s">Saved about you</p>
           <p className="hint">Only limits you stated and deals you agreed. Each expires; delete any time.</p>
@@ -86,14 +88,12 @@ export function CreatorHome() {
             </ul>
           )}
         </div>
-        <p className="m label-s">Your details</p>
-        <Profile c={me} onChange={updateCreator} />
       </section>
 
       <section className="col wide">
-        <Kicker n="2">Offers</Kicker>
-        <Head sub="You can accept the current offer only.">{brief.brand}.</Head>
-        {!d && <p>No offers yet.</p>}
+        <Kicker>Offers</Kicker>
+        <Head sub={d ? "You can accept the current offer only." : undefined}>{d ? `${brief.brand}.` : "Your offers."}</Head>
+        {!d && <div className="empty"><p className="b">No offers yet.</p><p>When your OVO manager sends you a brand’s offer, it shows up here.</p></div>}
         {d && <DealDone deal={d} format={brief.format} who="You" />}
         <ol className="versions">
           {versions.map((v) => {

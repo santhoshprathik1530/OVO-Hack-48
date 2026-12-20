@@ -62,20 +62,30 @@ export function FindMyYes() {
   }, [brief, saved, base?.version, c, limits?.ceiling_cents, limits?.min_deliverables, limits?.min_exclusivity_days, s.preference, attempt]);
 
   const mask = useMask([base?.terms.fee_cents, ...(saved?.reading.packages.map((p) => p.terms.fee_cents) ?? []), ...(res?.options.map((o) => o.terms.fee_cents) ?? [])]);
-  if (!brief || !c || !cur || !base || !limits) return null;
+  if (!brief || !c || !limits) return null;
   const first = c.name.split(" ")[0];
   const deal = s.deals[cid];
   const draft = s.drafts[cid];
   const chosen = s.chosen[cid];
   const setLimits = (p: Partial<typeof limits>) => patch({ limits: { ...limits, ...p } });
 
-  if (!saved || saved.reading.label !== "Counteroffer") {
+  if (!cur || !base || !saved || saved.reading.label !== "Counteroffer") {
+    const agreed = deal?.deal.status === "confirmed";
     return (
       <div className="screen yes">
         <section className="col wide empty">
-          <Kicker n="3">Negotiate</Kicker>
-          <Head sub={`Read ${first}’s counter first.`}>Nothing to negotiate yet.</Head>
-          <Btn kind="k" onClick={() => go("reply")}>Go to replies <Arrow /></Btn>
+          <Kicker>Negotiate</Kicker>
+          {agreed ? (
+            <>
+              <Head sub={`${first} accepted the offer as it was, so there is nothing to negotiate.`}>{c.name}.</Head>
+              <DealDone deal={deal.deal} format={brief.format} who={first} />
+            </>
+          ) : (
+            <>
+              <Head sub={!deal ? "Send the offer from the shortlist first." : `Read ${first}’s reply first. Negotiate opens when ${first} counters.`}>Nothing to negotiate yet.</Head>
+              <Btn kind="k" onClick={() => go(!deal ? "brief" : "reply")}>{!deal ? "Go to shortlist" : "Go to replies"} <Arrow /></Btn>
+            </>
+          )}
         </section>
       </div>
     );
@@ -149,7 +159,7 @@ export function FindMyYes() {
   return (
     <div className="screen yes">
       <section className="col">
-        <Kicker n="3">Negotiate</Kicker>
+        <Kicker>Negotiate</Kicker>
         <Head sub={`What ${first} asked for, and our offer.`}>{c.name}.</Head>
         <div className="conds">
           <p className="m label-s">{first} asked for</p>

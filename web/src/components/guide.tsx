@@ -20,17 +20,26 @@ export function NextStep() {
   const cid = s.creatorId;
   const c = creator(cid);
   const d = s.deals[cid]?.deal;
-  if (!c || !d) return null;
+  const btn = (text: string, onClick: () => void) => <button className="btn k sm" onClick={onClick}>{text} <Arrow /></button>;
+  if (s.screen === "home") {
+    return s.posted
+      ? <Banner kind="todo" lead="Next">Halden Athletic sent a new campaign. Open it.{btn("Open campaign", () => go("brief"))}</Banner>
+      : <Banner kind="todo" lead="Next">No new campaigns yet. In the demo, post one as the brand.{btn("View as Halden Athletic", () => patch({ role: "brand" }))}</Banner>;
+  }
+  if (s.contacted.length === 0) {
+    return <Banner kind="todo" lead="Next">Send the offer to the best matches.{s.screen !== "brief" && btn("Go to shortlist", () => go("brief"))}</Banner>;
+  }
+  if (!c || !d) return <Banner kind="todo" lead="Next">Pick a creator: <strong>Open</strong> on the shortlist.</Banner>;
   const first = c.name.split(" ")[0];
   const r = s.readings[cid]?.reading;
   const cur = current(cid);
-  const btn = (text: string, onClick: () => void) => <button className="btn k sm" onClick={onClick}>{text} <Arrow /></button>;
 
   if (d.status === "confirmed") return <Banner kind="done" lead="Done ✓">Deal agreed with {first} on offer v{d.confirmed_version}.</Banner>;
   if (d.status === "declined") {
     return <Banner kind="todo" lead="Next">{first} said no. Send the offer to the next best match.
       {s.screen !== "reply" && btn("Go to replies", () => go("reply"))}</Banner>;
   }
+  if (!r && !s.inbox.some((m) => m.creator_id === cid)) return <Banner kind="todo" lead="Next">Waiting for {first} to reply. Open another creator from the shortlist.</Banner>;
   if (!r) {
     return s.screen === "reply"
       ? <Banner kind="todo" lead="Next">Click <strong>Read reply</strong> on {first}’s message.</Banner>
@@ -64,10 +73,10 @@ export function RoleBanner() {
   const who = s.role === "brand" ? "Halden Athletic, the brand" : `${creator(s.me)?.name}, a creator`;
   let hint = "";
   if (s.role === "creator") {
-    hint = d?.status === "confirmed" ? "Deal agreed ✓" : d?.status === "declined" ? "" : `Next: accept offer v${d?.versions.length ?? 1} or reply.`;
+    hint = !d ? "No offers yet." : d.status === "confirmed" ? "Deal agreed ✓" : d.status === "declined" ? "" : `Next: accept offer v${d.versions.length} or reply.`;
   } else {
     const open = s.approvals.filter((a) => a.status === "open").length;
-    hint = open ? `Next: approve or decline ${open === 1 ? "the request" : `${open} requests`}.` : "";
+    hint = !s.posted ? "Next: check the brief and post the campaign." : open ? `Next: approve or decline ${open === 1 ? "the request" : `${open} requests`}.` : "";
   }
   return (
     <Banner kind="role" lead="Viewing as" action={<button className="btn w sm" onClick={() => patch({ role: "manager" })}>Back to talent manager</button>}>

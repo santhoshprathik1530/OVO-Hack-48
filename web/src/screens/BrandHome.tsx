@@ -1,6 +1,6 @@
 import { limitsOf, useApp } from "../store";
 import { money } from "../format";
-import { Btn, Head, Kicker } from "../components/ui";
+import { Arrow, Btn, Head, Kicker } from "../components/ui";
 import { BriefEditor } from "./Brief";
 
 const BRAND_STATUS: Record<string, string> = {
@@ -29,7 +29,7 @@ export function BrandHome() {
   return (
     <div className="screen brand">
       <section className="col">
-        <Kicker n="1">Your brief</Kicker>
+        <Kicker>Your campaign</Kicker>
         <Head sub="Edit anything. Your budget is never shown to creators.">{brief.brand}.</Head>
         <div className="grid2 text-fields">
           <label className="field"><span className="m">Campaign</span><input value={brief.campaign} onChange={(e) => updateBrief({ ...brief, campaign: e.target.value })} /></label>
@@ -46,7 +46,19 @@ export function BrandHome() {
       </section>
 
       <section className="col wide">
-        <Kicker n="2">Approvals</Kicker>
+        <Kicker>Post</Kicker>
+        {!s.posted ? (
+          <div className="post">
+            <Head sub="Check the brief on the left, then send it to OVO. The talent manager finds the creators.">Ready to post?</Head>
+            <Btn kind="r" onClick={() => patch((p) => ({ posted: true, log: [...p.log, `${brief.brand} posted “${brief.campaign}” to OVO.`] }))}>Post campaign to OVO <Arrow /></Btn>
+          </div>
+        ) : (
+          <div className="post done">
+            <Head sub="OVO’s talent manager has it. You’ll see each creator’s status below.">Posted to OVO ✓</Head>
+          </div>
+        )}
+        {s.posted && <>
+        <Kicker>Approvals</Kicker>
         <Head sub="Requests to go over your budget or limits.">{open.length ? `${open.length} to review.` : "Nothing to review."}</Head>
         <ul className="approvals">
           {s.approvals.map((a) => (
@@ -59,7 +71,7 @@ export function BrandHome() {
           ))}
         </ul>
 
-        <Kicker n="3">Creators</Kicker>
+        <Kicker>Creators</Kicker>
         <Head sub="Where each creator stands.">Status.</Head>
         <table className="terms">
           <thead><tr><th>Creator</th><th>Status</th><th>Price</th></tr></thead>
@@ -73,6 +85,8 @@ export function BrandHome() {
             })}
           </tbody>
         </table>
+        {s.contacted.length === 0 && <p className="hint">No offers sent yet.</p>}
+        </>}
       </section>
     </div>
   );

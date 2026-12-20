@@ -3,15 +3,15 @@ import { useApp } from "../store";
 import type { Span, Trust, Label } from "../types";
 
 /** A private value: visible to the manager with a lock tag; masked in screen-share mode. */
-export function Private({ who, children }: { who: "Brand only" | "Creator only"; children: ReactNode }) {
+export function Private({ who, children, quiet }: { who: "Brand only" | "Creator only"; children: ReactNode; quiet?: boolean }) {
   const { s } = useApp();
   return (
     <span className="private">
       {s.screenShare && s.role === "manager" ? <span className="masked" aria-label="Hidden in screen-share mode">••••</span> : children}
-      <span className="lock" title={`Private: ${who.toLowerCase()} and the manager`}>
+      {!quiet && <span className="lock" title={`Private: ${who.toLowerCase()} and the manager`}>
         <svg aria-hidden width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><rect x="5" y="11" width="14" height="10" rx="1" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
         {who}
-      </span>
+      </span>}
     </span>
   );
 }

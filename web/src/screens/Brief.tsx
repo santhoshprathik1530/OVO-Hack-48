@@ -4,6 +4,7 @@ import { limitsOf, useApp } from "../store";
 import type { Brief, Shortlist, Usage } from "../types";
 import { date, followers, money, pad, toCents, toInt } from "../format";
 import { Arrow, Btn, Field, Head, Kicker, Private } from "../components/ui";
+import { StatusTag } from "../components/status";
 
 function NumIn({ value, onChange, prefix, suffix, label }: { value: number | null; onChange: (v: number | null) => void; prefix?: string; suffix?: string; label: string }) {
   const [txt, setTxt] = useState(value === null ? "" : String(value));
@@ -80,7 +81,7 @@ function PasteBrief({ brief }: { brief: Brief }) {
 }
 
 export function BriefScreen() {
-  const { s, brief, creator, run, updateBrief, patch, go, setDeal, current } = useApp();
+  const { s, brief, creator, run, updateBrief, patch, go, sendOffers } = useApp();
   const [sl, setSl] = useState<Shortlist | null>(null);
 
   useEffect(() => {
@@ -93,17 +94,8 @@ export function BriefScreen() {
 
   if (!brief) return null;
   const spot = sl?.spotlight;
-
-  async function sendOffer(id: string) {
-    const c = creator(id)!;
-    await run(`Drafting the offer to ${c.name}`, async () => {
-      const d = await api.deal("new", { brief_id: brief!.id, creator_id: id, creator_name: c.name, terms: brief!.offer });
-      const draft = await api.draft("outreach", brief!, c, brief!.offer);
-      setDeal(id, d);
-      patch((p) => ({ contacted: [...p.contacted, id], drafts: { ...p.drafts, [id]: draft },
-                      log: [...p.log, `Offer to ${c.name} drafted and sent (simulated).`] }));
-    });
-  }
+  const notSent = sl?.eligible.filter((r) => !s.deals[r.creator_id]).map((r) => r.creator_id) ?? [];
+  const send = (ids: string[]) => run(ids.length === 1 ? `Sending the offer to ${creator(ids[0])?.name}` : `Sending the offer to ${ids.length} creators`, () => sendOffers(ids));
 
   return (
     <div className="screen brief">
@@ -123,41 +115,32 @@ export function BriefScreen() {
       </section>
 
       <section className="col wide">
-        <Kicker n="1">Shortlist</Kicker>
+        <Kicker>Shortlist</Kicker>
         <Head sub={sl ? `${sl.eligible.length} creators fit the brief · ${sl.excluded.length} ruled out` : "Matching…"}>Best matches.</Head>
+        {notSent.length > 1 && (
+          <div className="sendall">
+            <Btn kind="r" onClick={() => send(notSent)}>Send offer to all {notSent.length} <Arrow /></Btn>
+            <span className="hint">{money(brief.offer.fee_cents)} · {brief.offer.deliverables} {brief.format}s · same offer for everyone</span>
+          </div>
+        )}
+        <div className="roster-head m" aria-hidden><span>#</span><span>Creator</span><span>Their min. rate · private</span><span>Status</span></div>
         <ol className="roster">
           {sl?.eligible.map((r) => {
             const c = creator(r.creator_id)!;
             const d = s.deals[c.id];
-            const cur = current(c.id);
+            const saved = s.memory.filter((m) => m.creator_id === c.id && !m.source.includes(brief.brand));  // from earlier campaigns
             return (
-              <li key={c.id} className={c.id === s.creatorId ? "sel" : ""}>
+              <li key={c.id} className={c.id === s.creatorId && d ? "sel" : ""}>
                 <span className="m n">{pad(r.rank)}</span>
                 <div className="who">
-                  <p className="b name">{c.name}</p>
-                  <p className="m meta">{c.handle} · {c.niches.join(" · ")} · {followers(c.followers)} · {c.city}, {c.state}</p>
-                  {r.eligibility.flags.length > 0 && (
-                    <ul className="flags">
-                      {r.eligibility.flags.map((f) => (
-                        <li key={f}>{f.startsWith("Gap to negotiate") ? <>Wants <Private who="Creator only">{money(r.eligibility.gap_cents)}</Private> more than the offer</> : f}</li>
-                      ))}
-                    </ul>
-                  )}
-                  <p className="m price">Their minimum: <Private who="Creator only">{money(r.eligibility.floor_for_offer_cents)}</Private></p>
-                  {s.memory.filter((m) => m.creator_id === c.id).map((m) => (
-                    <p key={m.text} className="remembered" title={`${m.source}; until ${date(m.expires_on)}`}><span className="m">Saved</span> {m.text}</p>
-                  ))}
+                  <p><span className="b name">{c.name}</span>{saved.length > 0 && <span className="tag ret" title={saved.map((m) => `${m.text} (until ${date(m.expires_on)})`).join("\n")}>Returning</span>}</p>
+                  <p className="m meta">{followers(c.followers)} followers · {c.city}, {c.state}</p>
                 </div>
+                <div className="rate"><Private who="Creator only" quiet>{money(r.eligibility.floor_for_offer_cents)}</Private></div>
                 <div className="act">
-                  {d ? (
-                    <>
-                      <span className={`status st-${d.deal.status}`}>{d.label}</span>
-                      <span className="m">v{cur?.version}</span>
-                      <button className="btn o sm" onClick={() => go("reply", c.id)}>Open <span className="arr">→</span></button>
-                    </>
-                  ) : (
-                    <button className="btn k sm" onClick={() => sendOffer(c.id)}>Send offer <span className="arr">→</span></button>
-                  )}
+                  <StatusTag s={s} id={c.id} />
+                  {d ? <button className="btn o sm" onClick={() => go("reply", c.id)}>Open <span className="arr">→</span></button>
+                     : <button className="btn k sm" onClick={() => send([c.id])}>Send offer <span className="arr">→</span></button>}
                 </div>
               </li>
             );
@@ -168,8 +151,7 @@ export function BriefScreen() {
           const star = creator(spot.creator_id)!, backup = creator(spot.backup_id)!;
           return (
             <aside className="spot">
-              <p className="m">Not available</p>
-              <p><span className="b name">{star.name}</span> <span className="m meta">{followers(star.followers)} · {star.niches.join(" · ")}</span></p>
+              <p><span className="tag stt stt-declined">Not available</span> <span className="b name">{star.name}</span> <span className="m meta">{followers(star.followers)} followers</span></p>
               <p className="why">{spot.reason}</p>
               <p className="backup">Try instead: <strong>{backup.name}</strong>, similar audience and free now.</p>
             </aside>
@@ -185,7 +167,6 @@ export function BriefScreen() {
             })}
           </ul>
         </details>
-        <Btn kind="k" onClick={() => go("reply", s.creatorId)}>Read {creator(s.creatorId)?.name.split(" ")[0]}’s reply <Arrow /></Btn>
       </section>
     </div>
   );

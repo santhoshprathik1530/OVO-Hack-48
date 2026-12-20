@@ -2,16 +2,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api } from "./api";
 import type { AppState, Brief, Creator, Deal, DealOut, InboxReply, Kit, Limits, Memory, Reading, Role, Screen, Terms } from "./types";
 
-const KEY = "matchpoint-demo-v2";
+const KEY = "matchpoint-demo-v3";
 const DEMO_BRIEF = "b_halden";
 const DEMO_CREATOR = "c_maya";
 // Replies already waiting when the demo opens (the rest are samples the manager can pick).
 const WAITING = ["r_maya_counter", "r_priya_yes", "r_tessa_fee", "r_luis_no", "r_noah_question", "r_ivy_mixed"];
 
 const blank: AppState = {
-  role: null, screen: "brief", kit: null, briefId: DEMO_BRIEF, creatorId: DEMO_CREATOR, deals: {}, readings: {},
+  role: null, screen: "home", kit: null, briefId: DEMO_BRIEF, creatorId: DEMO_CREATOR, deals: {}, readings: {},
   inbox: [], approvals: [], limits: null, preference: "fewest", chosen: {}, drafts: {}, declined: [], contacted: [],
-  screenShare: false, me: DEMO_CREATOR, memory: [], log: [],
+  screenShare: false, me: DEMO_CREATOR, posted: false, memory: [], log: [],
 };
 
 // Priya worked with OVO before, so Matchpoint already has two facts about them: a limit in Priya's own words and a past deal.
@@ -35,17 +35,16 @@ function load(): AppState | null {
   }
 }
 
+// The demo starts before anything happens: no campaign posted, no offers sent.
 async function seed(kit: Kit): Promise<AppState> {
   const brief = kit.briefs.find((b) => b.id === DEMO_BRIEF)!;
-  const threads = kit.threads.filter((t) => t.brief_id === DEMO_BRIEF);
-  const deals: Record<string, DealOut> = {};
-  for (const t of threads) {
-    const c = kit.creators.find((x) => x.id === t.creator_id)!;
-    deals[c.id] = await api.deal("new", { brief_id: DEMO_BRIEF, creator_id: c.id, creator_name: c.name, terms: brief.offer });
-  }
-  const inbox: InboxReply[] = threads.flatMap((t) =>
+  return { ...blank, kit, limits: limitsOf(brief), memory: RETURNING };
+}
+
+/** The scripted replies that "arrive" once an offer goes to a creator (simulated). */
+function arrivals(kit: Kit, ids: string[]): InboxReply[] {
+  return kit.threads.filter((t) => t.brief_id === DEMO_BRIEF && ids.includes(t.creator_id)).flatMap((t) =>
     t.replies.filter((r) => WAITING.includes(r.id)).map((r) => ({ id: r.id, creator_id: t.creator_id, text: r.text, offer_version: r.offer_version, from_creator_view: false })));
-  return { ...blank, kit, deals, inbox, contacted: threads.map((t) => t.creator_id), limits: limitsOf(brief), memory: RETURNING };
 }
 
 export const limitsOf = (b: Brief): Limits => ({
@@ -70,6 +69,7 @@ interface Ctx {
   updateBrief: (b: Brief) => void;
   updateCreator: (c: Creator) => void;
   learn: (creatorId: string, from: { reading?: Reading; deal?: Deal }) => Promise<void>;
+  sendOffers: (ids: string[]) => Promise<void>;
 }
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -133,7 +133,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const v = d.versions[d.versions.length - 1];
         return { version: v.version, terms: v.terms };
       },
-      signIn: (role, me) => patch(me ? { role, me, screen: "brief" } : { role, screen: "brief" }),
+      signIn: (role, me) => patch(me ? { role, me, screen: "home" } : { role, screen: "home" }),
       go: (screen, creatorId) => patch(creatorId ? { screen, creatorId } : { screen }),
       reset: async () => {
         localStorage.removeItem(KEY);
@@ -154,6 +154,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const res = await api.memory({ memory: cur.memory, creator_id: creatorId, first_name: c.name.split(" ")[0], brand: b.brand, format: b.format, ...from });
           if (res.learned) patch({ memory: res.memory });
         } catch { /* memory is best-effort; the deal flow never depends on it */ }
+      },
+      sendOffers: async (ids) => {
+        const cur = latest.current;
+        const b = cur.kit?.briefs.find((x) => x.id === cur.briefId);
+        if (!cur.kit || !b) return;
+        const todo = ids.filter((id) => !cur.deals[id]);
+        const made = await Promise.all(todo.map((id) => {
+          const c = cur.kit!.creators.find((x) => x.id === id)!;
+          return api.deal("new", { brief_id: b.id, creator_id: id, creator_name: c.name, terms: b.offer });
+        }));
+        const kit = cur.kit;
+        patch((p) => ({
+          deals: { ...p.deals, ...Object.fromEntries(todo.map((id, i) => [id, made[i]])) },
+          contacted: [...p.contacted, ...todo],
+          inbox: [...p.inbox, ...arrivals(kit, todo)],
+          log: [...p.log, `Offer sent to ${todo.length} creator${todo.length === 1 ? "" : "s"} (simulated).`],
+        }));
       },
       updateCreator: (c) => patch((p) => ({ kit: p.kit && { ...p.kit, creators: p.kit.creators.map((x) => (x.id === c.id ? c : x)) } })),
     };

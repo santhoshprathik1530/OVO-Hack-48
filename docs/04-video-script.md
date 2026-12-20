@@ -1,51 +1,123 @@
 # Matchpoint — demo video script (3 minutes)
 
-Record at 1440 × 900, browser zoom 100%. Open https://ovo-hack-48-matchpoint.vercel.app/ in a fresh private window so it starts clean on the sign-in page. Speak over the screen; no slides needed. About 430 spoken words, under 3:00 at a normal pace. The portal requires a 2–3 minute public YouTube or Vimeo video.
+Three slides (about 40 seconds), then the live app (about 2 minutes 10 seconds). About 430 spoken words, under 3:00 at a normal pace. The portal needs a public YouTube or Vimeo video of 2–3 minutes.
 
-Don't click **Accept** in Maya's or Priya's view until scene 10, or the deal is agreed too early.
+**Before you record**
+- Record at 1440 × 900, browser zoom 100%.
+- Open https://ovo-hack-48-matchpoint.vercel.app/ in a fresh private window. It must start on the sign-in page with nothing posted. If it doesn't, sign in as anyone and click **Reset demo ↺** in the footer.
+- Have the three slides ready in another tab or window. Plain text on a dark background is enough.
+- Don't click **Accept** as Maya until scene 11.
 
-## Part 1 — The problem (0:00–1:00)
+---
 
-Screen: the sign-in page ("Get the creator's yes."). Don't click anything yet.
+## Part 1 — Slides (0:00–0:40)
 
-**1. The problem we picked (0:00)**
-> "We picked Track 2: get the creator's yes. A brand wants creators for a campaign, and a talent manager at OVO sends them the offer. But creators rarely reply with a clean yes or no. Maya writes: 'I'm in for two Reels at $3,000, or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?'"
+### Slide 1 — Who we are (0:00)
 
-**2. The business pain (0:20)**
-> "For every reply like that, the manager has to work out what changed, whether the brand allows it, who decides next, and whether it's really a yes. Across dozens of threads, by hand, that's slow, so good deals go cold. And it's risky: log a yes too early and you've promised the brand something the creator never agreed to."
+On the slide:
+> **Matchpoint**
+> Team: [your names and roles]
+> OVO Hack 48 · Track 2: Get the creator's yes
 
-**3. What we built, and who it makes happy (0:45)**
-> "Matchpoint does that work. The manager closes more deals with fewer mistakes. The brand only gets real yeses, inside its budget. And the creator keeps control: their limits are respected, and nothing is agreed until they accept the exact offer."
+Say:
+> "Hi, we're [names]. For OVO Hack 48 we picked Track 2: get the creator's yes. We built Matchpoint, a tool for OVO's talent managers."
 
-## Part 2 — The flow (1:00–2:42)
+### Slide 2 — The problem (0:10)
 
-**4. Creator joins (1:00)** · click **Maya Reyes**
-> "Here's how it works. First, creators. When Maya joins, Maya sets a minimum rate per Reel, at most 30 days of exclusivity, and organic posts only. The rate is private: brands never see it."
+On the slide:
+> **Creators rarely reply with a clean yes.**
+> *"I'm in for two Reels at $3,000, or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?"*
+> For every reply, the manager works out by hand:
+> - What changed?
+> - Does the brand allow it?
+> - Who decides next?
+> - Is it really a yes?
 
-**5. Returning creator (1:13)** · menu (top right) → **Priya Nair**
-> "Priya is a returning creator. Matchpoint saved two facts from a past campaign, each with its source and an expiry, and Priya can delete them."
+Say:
+> "A brand wants creators, and an OVO talent manager sends the offer. But replies look like this: two prices, a new limit and a question. Working that out by hand, across dozens of threads, is slow, so deals go cold. And it's risky: log a yes too early and you've promised the brand something the creator never agreed to."
 
-**6. Brand posts a campaign (1:23)** · menu → **Halden Athletic**
-> "Next, the brand posts a campaign: $3,000 for three Reels, 90 days of exclusivity. And its private limits: up to $3,600, at least two Reels, at least 30 days."
+### Slide 3 — Who it makes happy (0:28)
 
-**7. Manager builds the shortlist (1:35)** · menu → **Talent manager**
-> "Now the talent manager. Matchpoint ranks the creators who fit, and rules out the rest with a reason."
+On the slide:
+> **Matchpoint reads the reply, finds the offer that works, and only counts a real yes.**
+> - **Talent manager:** more deals closed, fewer mistakes
+> - **Brand:** only real yeses, inside its budget
+> - **Creator:** their limits respected; nothing agreed until they accept the exact offer
 
-**8. Manager reads the reply (1:46)** · **2 Replies** → **Read reply**
-> "Here's Maya's reply. Claude reads it and code double-checks it: Maya will do it with changes, gave two options, and asked about usage. Maya's exact words are highlighted, and only the changed terms are listed."
+Say:
+> "The manager closes more deals with fewer mistakes. The brand only gets real yeses, inside its budget. And the creator stays in control. Let's see it."
 
-**9. Manager negotiates (2:02)** · **Negotiate** → open **What if…?** → budget 3200 + Enter → minimum Reels + to 3, then − back to 2 → **Use this offer** → **Send to Maya**
-> "Negotiate gives the answer straight away: Option A, same price, one fewer Reel, inside budget. What if the brand cut the budget and insisted on three Reels? Then nothing works, and it says exactly why and who could unblock it. Back to two Reels. The draft answers Maya's question and never shows a private number. Sent as version 2."
+---
 
-**10. Creator says yes (2:27)** · **View as Maya** (in the red bar) → **Accept version 2**
-> "Maya accepts version 2. Deal agreed, and Maya's 30-day limit is saved in Maya's own words."
+## Part 2 — The app (0:40–2:50)
 
-**11. Manager sees it done (2:35)** · **Back to talent manager** → **Hide private numbers**
-> "Back to the manager: done. And Hide private numbers masks every budget and rate when you share your screen."
+Each scene: **what to click**, then what to say.
 
-## Part 3 — Close (2:42–2:55)
+### Scene 1 — A new creator (0:40)
+**Click:** sign-in page → **Maya Reyes**.
+> "First, creators. Maya is new: a minimum rate, 30 days of exclusivity at most, organic posts only. The rate is private. No offers yet."
 
-**12.** Footer → **Test results**
-> "We tested it on replies it never saw, against simple keyword rules, counting false confirmations: deals confirmed that the creator never agreed to. Matchpoint gets the creator's yes, and only a real one."
+### Scene 2 — A returning creator (0:52)
+**Click:** menu at top right → **Priya Nair**.
+> "Priya has worked with OVO before. Below Priya's details is what Matchpoint saved from a past campaign, each fact with its source and expiry. Priya can delete them."
 
-Tips: move the mouse slowly and pause a beat after each click. Rehearse scene 9 once: it has the most clicks. If you run long, cut scene 5 (Priya) first.
+### Scene 3 — The brand posts a campaign (1:04)
+**Click:** menu → **Halden Athletic**. Point at the brief, then at **Brand's limits · private**. Click **Post campaign to OVO**.
+> "Halden Athletic wants creators for a winter running jacket: $3,000 for three Reels, 90 days of exclusivity. Its private limits: up to $3,600, at least two Reels, at least 30 days. Halden posts the campaign to OVO."
+
+### Scene 4 — The talent manager's home (1:17)
+**Click:** **Back to talent manager** (black bar at the top).
+> "Now the talent manager. The home page lists the campaigns that came in: Halden's new one, and a closed one from August."
+
+**Click:** **Open campaign** on Halden Athletic.
+
+### Scene 5 — Best matches (1:25)
+**Click:** nothing yet. Point at the list, then at **Not available**.
+> "Matchpoint ranks seven creators who fit, and rules out five with a reason. Jordan is taken, so it suggests Priya instead. Each row shows a status."
+
+**Click:** **Send offer to all 7**.
+> "One click sends the offer. Replies come in."
+
+### Scene 6 — Priya says yes (1:38)
+**Click:** Priya's row → **Open** → **Read reply**.
+> "Priya says yes to the exact offer. Matchpoint checks that every term matches, so it counts as agreed."
+
+### Scene 7 — Maya's reply (1:48)
+**Click:** **Creator** dropdown at the top of Replies → **Maya Reyes · New reply** → **Read reply**.
+> "Maya's reply is the hard one. Claude reads it, and code double-checks it: Maya will do it with changes, gave two options, and asked about usage. Only the changed terms are listed."
+
+### Scene 8 — Negotiate (2:05)
+**Click:** **Negotiate** (top menu or the red Next bar).
+> "Negotiate gives the answer first: Option A, same price, one fewer Reel, inside the brand's limits."
+
+### Scene 9 — What if…? (2:13)
+**Click, in order:**
+1. **What if…?** to open it.
+2. Max budget box: select it, type **3200**, press **Enter**.
+3. Min. Reels: click **+** once (2 → 3).
+4. Pause on the "no option works" message.
+5. Min. Reels: click **−** once (3 → 2).
+
+> "What if the brand cut the budget to $3,200 and insisted on three Reels? Then nothing works, and Matchpoint says why and who could unblock it. Back to two Reels, and Option A works again."
+
+### Scene 10 — Send the offer (2:28)
+**Click:** **Use this offer** → glance at the draft → **Send to Maya**.
+> "The draft answers Maya's question and never shows a private number. It goes out as version 2."
+
+### Scene 11 — Maya accepts (2:35)
+**Click:** **View as Maya** → **Accept version 2**.
+> "Maya accepts version 2. Deal agreed, and Maya's 30-day limit is saved in Maya's own words for next time."
+
+### Scene 12 — Done (2:42)
+**Click:** **Back to talent manager** → **Shortlist**. Then **Hide private numbers** (top right).
+> "Back on the shortlist: Priya and Maya both agreed. And Hide private numbers masks every budget and rate when you share your screen. Matchpoint gets the creator's yes, and only a real one."
+
+End at about 2:50. Optional if you have time: footer → **Test results**.
+
+---
+
+## Tips
+- Move the mouse slowly and pause a beat after each click.
+- Rehearse scene 9 once: it has the most clicks.
+- If you run long, cut the August campaign line in scene 4, then shorten scene 2.
+- If something goes wrong mid-take, click **Reset demo ↺** in the footer and start the app part again.

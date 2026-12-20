@@ -3,7 +3,7 @@ export type Usage = "organic" | "paid";
 export type Label = "Yes" | "No" | "Counteroffer" | "Question" | "Unclear";
 export type Trust = "sure" | "please_check" | "needs_human";
 export type Role = "manager" | "brand" | "creator";
-export type Screen = "brief" | "reply" | "yes";
+export type Screen = "home" | "brief" | "reply" | "yes";
 export type Preference = "fewest" | "budget" | "scope";
 
 export interface Terms {
@@ -104,6 +104,7 @@ export interface AppState {
   contacted: string[];
   screenShare: boolean;
   me: string;                      // which creator is signed in, in the creator view
+  posted: boolean;                 // the brand has posted the campaign to OVO
   memory: Memory[];
   log: string[];
 }

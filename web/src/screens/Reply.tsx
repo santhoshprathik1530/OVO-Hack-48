@@ -5,6 +5,7 @@ import type { Draft, Reading, Terms } from "../types";
 import { TERM_ROWS, termValue, usage } from "../format";
 import { Arrow, Btn, Head, Highlight, Kicker, LabelTag, SourceTag, TrustTag } from "../components/ui";
 import { DealDone } from "../components/guide";
+import { creatorStatus } from "../components/status";
 
 function replyCell(r: Reading, key: keyof Terms, format: string): string {
   if (r.label === "Yes") return "Accepted as offered";
@@ -67,6 +68,17 @@ export function ReplyScreen() {
   const inbox = s.inbox.filter((m) => m.creator_id === cid);
   const samples = s.kit.threads.filter((t) => t.creator_id === cid && t.brief_id === brief.id).flatMap((t) => t.replies)
     .filter((r) => !inbox.some((m) => m.id === r.id));
+  if (!deal) {
+    return (
+      <div className="screen reply">
+        <section className="col wide empty">
+          <Kicker>Replies</Kicker>
+          <Head sub="Send the offer from the shortlist first. Replies show up here.">No replies yet.</Head>
+          <Btn kind="k" onClick={() => go("brief")}>Go to shortlist <Arrow /></Btn>
+        </section>
+      </div>
+    );
+  }
 
   async function read(text: string, version: number) {
     if (!cur) return;
@@ -120,17 +132,14 @@ export function ReplyScreen() {
 
   return (
     <div className="screen reply">
-      <nav className="threads" aria-label="Creator threads">
-        {threads.map((t) => (
-          <button key={t.id} className={t.id === cid ? "on" : ""} onClick={() => patch({ creatorId: t.id })}>
-            <span className="b">{t.name}</span>
-            <span className={`m status st-${s.deals[t.id]?.deal.status}`}>{s.deals[t.id]?.label}</span>
-          </button>
-        ))}
-      </nav>
-
       <section className="col">
-        <Kicker n="2">Replies</Kicker>
+        <Kicker>Replies</Kicker>
+        <label className="field pick">
+          <span className="m">Creator</span>
+          <select value={cid} onChange={(e) => patch({ creatorId: e.target.value })} aria-label="Creator">
+            {threads.map((t) => <option key={t.id} value={t.id}>{t.name} · {creatorStatus(s, t.id)[0]}</option>)}
+          </select>
+        </label>
         <Head sub={<>Current offer (v{cur?.version}): {termValue(cur?.terms, "fee_cents")} · {termValue(cur?.terms, "deliverables", brief.format)} · {termValue(cur?.terms, "exclusivity_days").toLowerCase()} exclusivity</>}>{c.name}.</Head>
         {inbox.length > 0 && <p className="m label-s">New reply</p>}
         <ul className="inbox">
