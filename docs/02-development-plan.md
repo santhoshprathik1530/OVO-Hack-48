@@ -93,7 +93,7 @@ No official kit has been published, so we write our own and document it as ours.
 | `data/kit/replies_samples.json` | The sample replies offered in the Reply screen | ~15 |
 
 **Rules for the data:**
-- Every identity is fictional, and portraits are locally bundled placeholders.
+- Every identity is fictional, and the app uses no pictures of people.
 - Real OVO creators are never used in negotiations.
 - Unknown values are `null`, never `0`.
 
@@ -208,7 +208,7 @@ No official kit has been published, so we write our own and document it as ours.
 - **Patterns:**
   - "N°01" and "01 — Title" numbering; headlines ending in a full stop
   - "View →" arrows
-  - Roster rows (portrait, name, handle, followers, city, niche)
+  - Text-only roster rows (name, handle, followers, city, niche)
   - Hairline rules instead of cards and shadows
   - Generous padding (`clamp(18px, 2.4vw, 40px)`)
 - **Avoid:** dashboard widgets, charts we don't need, AI chat bubbles.

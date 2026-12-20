@@ -1,0 +1,171 @@
+{
+ "measured_at": "2026-12-20 03:05 UTC",
+ "ai_measured": false,
+ "replies": 45,
+ "team_replies": 0,
+ "label_counts": {
+  "Yes": 12,
+  "No": 6,
+  "Counteroffer": 13,
+  "Question": 8,
+  "Unclear": 6
+ },
+ "readers": [
+  {
+   "reader": "Keyword rules",
+   "key": "keywords",
+   "n": 45,
+   "intent_accuracy": 0.578,
+   "coverage": 0.622,
+   "acting_alone": 28,
+   "accuracy_when_acting": 0.607,
+   "false_confirmations": 9,
+   "no_acceptance_cases": 37,
+   "true_confirmations": 4,
+   "acceptance_cases": 8,
+   "errors": [
+    {
+     "id": "h01",
+     "expected": "Yes",
+     "got": "Counteroffer",
+     "trust": "sure"
+    },
+    {
+     "id": "h02",
+     "expected": "Yes",
+     "got": "Counteroffer",
+     "trust": "sure"
+    },
+    {
+     "id": "h05",
+     "expected": "Yes",
+     "got": "No",
+     "trust": "sure"
+    },
+    {
+     "id": "h06",
+     "expected": "Yes",
+     "got": "Question",
+     "trust": "please_check"
+    },
+    {
+     "id": "h14",
+     "expected": "Counteroffer",
+     "got": "Yes",
+     "trust": "sure"
+    },
+    {
+     "id": "h15",
+     "expected": "Counteroffer",
+     "got": "Yes",
+     "trust": "sure"
+    },
+    {
+     "id": "h17",
+     "expected": "Counteroffer",
+     "got": "Question",
+     "trust": "please_check"
+    },
+    {
+     "id": "h19",
+     "expected": "Counteroffer",
+     "got": "Yes",
+     "trust": "sure"
+    },
+    {
+     "id": "h20",
+     "expected": "Counteroffer",
+     "got": "Unclear",
+     "trust": "please_check"
+    },
+    {
+     "id": "h21",
+     "expected": "Counteroffer",
+     "got": "Question",
+     "trust": "please_check"
+    },
+    {
+     "id": "h22",
+     "expected": "Counteroffer",
+     "got": "Yes",
+     "trust": "sure"
+    },
+    {
+     "id": "h24",
+     "expected": "No",
+     "got": "Unclear",
+     "trust": "please_check"
+    },
+    {
+     "id": "h26",
+     "expected": "No",
+     "got": "Unclear",
+     "trust": "please_check"
+    },
+    {
+     "id": "h27",
+     "expected": "No",
+     "got": "Unclear",
+     "trust": "please_check"
+    },
+    {
+     "id": "h28",
+     "expected": "No",
+     "got": "Unclear",
+     "trust": "please_check"
+    },
+    {
+     "id": "h31",
+     "expected": "Question",
+     "got": "Counteroffer",
+     "trust": "sure"
+    },
+    {
+     "id": "h33",
+     "expected": "Question",
+     "got": "Counteroffer",
+     "trust": "sure"
+    },
+    {
+     "id": "h42",
+     "expected": "Counteroffer",
+     "got": "Yes",
+     "trust": "sure"
+    },
+    {
+     "id": "h44",
+     "expected": "Counteroffer",
+     "got": "No",
+     "trust": "sure"
+    }
+   ]
+  },
+  {
+   "reader": "AI alone (no checks)",
+   "key": "ai_only",
+   "n": 0,
+   "not_measured": "No API key or model configured in this run"
+  },
+  {
+   "reader": "Matchpoint (AI + code checks)",
+   "key": "system",
+   "n": 0,
+   "not_measured": "No API key or model configured in this run"
+  }
+ ],
+ "unread": [],
+ "shortlist_checked": 285,
+ "shortlist_violations": 0,
+ "shortlist_violation_details": [],
+ "shortlist_pools": {
+  "kit": {
+   "creators": 24,
+   "eligible_picks": 29
+  },
+  "random": {
+   "creators": 1000,
+   "eligible_picks": 256
+  }
+ },
+ "note": "Held-out replies written by the build team, not real creator messages. A false confirmation means the reader would confirm a deal that the creator did not accept on the current offer version. Small sample: treat percentages as indicative."
+}

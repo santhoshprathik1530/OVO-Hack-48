@@ -1,0 +1,310 @@
+{
+  "$defs": {
+    "ArenaEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "start": {
+          "title": "Start",
+          "type": "integer"
+        },
+        "end": {
+          "title": "End",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "quote",
+        "start",
+        "end"
+      ],
+      "title": "ArenaEvidence",
+      "type": "object"
+    },
+    "ArenaPackage": {
+      "additionalProperties": false,
+      "properties": {
+        "fee_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fee Cents"
+        },
+        "deliverables": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deliverables"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "enum": [
+                "organic",
+                "paid"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Usage"
+        },
+        "exclusivity_days": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclusivity Days"
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deadline"
+        },
+        "source": {
+          "default": "creator",
+          "enum": [
+            "creator",
+            "system"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "title": "ArenaPackage",
+      "type": "object"
+    },
+    "ArenaRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "reply_id": {
+          "title": "Reply Id",
+          "type": "string"
+        },
+        "label": {
+          "enum": [
+            "Yes",
+            "No",
+            "Counteroffer",
+            "Question",
+            "Unclear"
+          ],
+          "title": "Label",
+          "type": "string"
+        },
+        "also": {
+          "items": {
+            "enum": [
+              "Yes",
+              "No",
+              "Counteroffer",
+              "Question",
+              "Unclear"
+            ],
+            "type": "string"
+          },
+          "title": "Also",
+          "type": "array"
+        },
+        "trust": {
+          "enum": [
+            "sure",
+            "please_check",
+            "needs_human"
+          ],
+          "title": "Trust",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/ArenaEvidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "terms": {
+          "$ref": "#/$defs/ArenaTerms",
+          "description": "Changes that apply to every option. Null = not mentioned."
+        },
+        "packages": {
+          "description": "Linked alternatives exactly as the creator stated them.",
+          "items": {
+            "$ref": "#/$defs/ArenaPackage"
+          },
+          "title": "Packages",
+          "type": "array"
+        },
+        "questions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Questions",
+          "type": "array"
+        },
+        "next_action": {
+          "title": "Next Action",
+          "type": "string"
+        },
+        "reader": {
+          "enum": [
+            "ai",
+            "fixture",
+            "unavailable"
+          ],
+          "title": "Reader",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "reply_id",
+        "label",
+        "trust",
+        "evidence",
+        "terms",
+        "next_action",
+        "reader"
+      ],
+      "title": "ArenaRecord",
+      "type": "object"
+    },
+    "ArenaTerms": {
+      "additionalProperties": false,
+      "properties": {
+        "fee_cents": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fee Cents"
+        },
+        "deliverables": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deliverables"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "enum": [
+                "organic",
+                "paid"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Usage"
+        },
+        "exclusivity_days": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclusivity Days"
+        },
+        "deadline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deadline"
+        }
+      },
+      "title": "ArenaTerms",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "matchpoint-arena/1",
+      "default": "matchpoint-arena/1",
+      "title": "Format",
+      "type": "string"
+    },
+    "generated_by": {
+      "title": "Generated By",
+      "type": "string"
+    },
+    "answers": {
+      "items": {
+        "$ref": "#/$defs/ArenaRecord"
+      },
+      "title": "Answers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generated_by",
+    "answers"
+  ],
+  "title": "ArenaFile",
+  "type": "object"
+}

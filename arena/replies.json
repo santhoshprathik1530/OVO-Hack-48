@@ -1,0 +1,25 @@
+{
+  "_note": "Arena input (ours; no official Arena file has been published). Fictional replies across the kit's briefs. Run: python -m matchpoint.arena.run",
+  "replies": [
+    {"reply_id": "a01", "brief_id": "b_halden", "creator_id": "c_maya", "offer_version": 1, "text": "I’m in for two Reels at $3,000 or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?"},
+    {"reply_id": "a02", "brief_id": "b_halden", "creator_id": "c_priya", "offer_version": 1, "text": "This sounds great. Yes, I'm happy to do three Reels for $3,000 with 90 days of exclusivity, delivered by January 15. Send the contract over!"},
+    {"reply_id": "a03", "brief_id": "b_halden", "creator_id": "c_tessa", "offer_version": 1, "text": "Love the jacket! I'd be in if the fee can go to $3,450 for the three Reels."},
+    {"reply_id": "a04", "brief_id": "b_halden", "creator_id": "c_tessa", "offer_version": 1, "text": "Yes, if you drop exclusivity."},
+    {"reply_id": "a05", "brief_id": "b_halden", "creator_id": "c_luis", "offer_version": 1, "text": "Thanks so much for thinking of me, but I'm going to pass on this one. My January is already full with race content."},
+    {"reply_id": "a06", "brief_id": "b_halden", "creator_id": "c_noah", "offer_version": 1, "text": "Before I commit, will Halden send the jacket in my size, and when would it ship?"},
+    {"reply_id": "a07", "brief_id": "b_halden", "creator_id": "c_ivy", "offer_version": 1, "text": "Yes!! Although honestly I'm not sure 90 days of exclusivity works for me... let me think about it and get back to you."},
+    {"reply_id": "a08", "brief_id": "b_halden", "creator_id": "c_maya", "offer_version": 1, "current_version": 2, "text": "Yes, happy to go ahead!"},
+    {"reply_id": "a09", "brief_id": "b_lumen", "creator_id": "c_jade", "offer_version": 1, "text": "Absolutely, count me in for the two Reels at $2,000. Paid usage and 30 days exclusivity are fine, and February 1 works."},
+    {"reply_id": "a10", "brief_id": "b_lumen", "creator_id": "c_ava", "offer_version": 1, "text": "For paid usage my rate is $2,400 for the two Reels, and I'd cap exclusivity at 14 days."},
+    {"reply_id": "a11", "brief_id": "b_lumen", "creator_id": "c_sofia", "offer_version": 1, "text": "How long would the paid usage run for, and would I get to approve the ads before they go live?"},
+    {"reply_id": "a12", "brief_id": "b_lumen", "creator_id": "c_nina", "offer_version": 1, "text": "I appreciate it, but I don't do paid usage, so I'll have to decline."},
+    {"reply_id": "a13", "brief_id": "b_lumen", "creator_id": "c_jade", "offer_version": 1, "text": "Could we do one Reel and three Stories instead for the same $2,000?"},
+    {"reply_id": "a14", "brief_id": "b_thread", "creator_id": "c_kai", "offer_version": 1, "text": "Yes! One try-on Reel for $1,200 with paid usage works, I can deliver by February 20."},
+    {"reply_id": "a15", "brief_id": "b_thread", "creator_id": "c_rosa", "offer_version": 1, "text": "I'd love to, but could the deadline move to March 1? February is packed."},
+    {"reply_id": "a16", "brief_id": "b_thread", "creator_id": "c_mia", "offer_version": 1, "text": "Organic only for me, no paid usage. Otherwise I'm in at $1,200."},
+    {"reply_id": "a17", "brief_id": "b_thread", "creator_id": "c_ellie", "offer_version": 1, "text": "Maybe? Depends on the fits. Not a no, not a yes yet."},
+    {"reply_id": "a18", "brief_id": "b_greenleaf", "creator_id": "c_hannah", "offer_version": 1, "text": "Sounds lovely. Yes to one Reel at $900, organic, 30 days exclusive, by January 30."},
+    {"reply_id": "a19", "brief_id": "b_greenleaf", "creator_id": "c_grace", "offer_version": 1, "text": "Happy to do it for $1,100. Does the tea contain any caffeine at all?"},
+    {"reply_id": "a20", "brief_id": "b_greenleaf", "creator_id": "c_omar", "offer_version": 1, "text": "Not for me, sorry. I don't partner with supplement brands."}
+  ]
+}

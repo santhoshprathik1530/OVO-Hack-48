@@ -1,0 +1,496 @@
+{
+  "format": "matchpoint-arena/1",
+  "generated_by": "Matchpoint reply reader (Claude, live or fixture replay) + code checks",
+  "answers": [
+    {
+      "reply_id": "a01",
+      "label": "Counteroffer",
+      "also": [
+        "Question"
+      ],
+      "trust": "sure",
+      "evidence": [
+        {
+          "quote": "I’m in for two Reels at $3,000 or all three at $3,500",
+          "start": 0,
+          "end": 53
+        },
+        {
+          "quote": "two Reels at $3,000",
+          "start": 11,
+          "end": 30
+        },
+        {
+          "quote": "all three at $3,500",
+          "start": 34,
+          "end": 53
+        },
+        {
+          "quote": "I can only do 30 days of exclusivity",
+          "start": 55,
+          "end": 91
+        }
+      ],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": 30,
+        "deadline": null
+      },
+      "packages": [
+        {
+          "fee_cents": 300000,
+          "deliverables": 2,
+          "usage": null,
+          "exclusivity_days": null,
+          "deadline": null,
+          "source": "creator"
+        },
+        {
+          "fee_cents": 350000,
+          "deliverables": 3,
+          "usage": null,
+          "exclusivity_days": null,
+          "deadline": null,
+          "source": "creator"
+        }
+      ],
+      "questions": [
+        "Is the content organic only?"
+      ],
+      "next_action": "open_find_my_yes",
+      "reader": "fixture",
+      "note": null
+    },
+    {
+      "reply_id": "a02",
+      "label": "Yes",
+      "also": [],
+      "trust": "sure",
+      "evidence": [
+        {
+          "quote": "Yes, I'm happy to do three Reels for $3,000 with 90 days of exclusivity, delivered by January 15",
+          "start": 19,
+          "end": 115
+        }
+      ],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "confirm_current_version",
+      "reader": "fixture",
+      "note": null
+    },
+    {
+      "reply_id": "a03",
+      "label": "Counteroffer",
+      "also": [],
+      "trust": "sure",
+      "evidence": [
+        {
+          "quote": "I'd be in if the fee can go to $3,450",
+          "start": 17,
+          "end": 54
+        },
+        {
+          "quote": "if the fee can go to $3,450 for the three Reels",
+          "start": 27,
+          "end": 74
+        }
+      ],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [
+        {
+          "fee_cents": 345000,
+          "deliverables": 3,
+          "usage": null,
+          "exclusivity_days": null,
+          "deadline": null,
+          "source": "creator"
+        }
+      ],
+      "questions": [],
+      "next_action": "open_find_my_yes",
+      "reader": "fixture",
+      "note": null
+    },
+    {
+      "reply_id": "a04",
+      "label": "Counteroffer",
+      "also": [],
+      "trust": "sure",
+      "evidence": [
+        {
+          "quote": "Yes, if you drop exclusivity.",
+          "start": 0,
+          "end": 29
+        },
+        {
+          "quote": "if you drop exclusivity",
+          "start": 5,
+          "end": 28
+        }
+      ],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": 0,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "open_find_my_yes",
+      "reader": "fixture",
+      "note": null
+    },
+    {
+      "reply_id": "a05",
+      "label": "No",
+      "also": [],
+      "trust": "sure",
+      "evidence": [
+        {
+          "quote": "I'm going to pass on this one",
+          "start": 39,
+          "end": 68
+        }
+      ],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "close_and_offer_next",
+      "reader": "fixture",
+      "note": null
+    },
+    {
+      "reply_id": "a06",
+      "label": "Question",
+      "also": [],
+      "trust": "sure",
+      "evidence": [
+        {
+          "quote": "will Halden send the jacket in my size, and when would it ship?",
+          "start": 17,
+          "end": 80
+        }
+      ],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [
+        "will Halden send the jacket in my size, and when would it ship?"
+      ],
+      "next_action": "answer_from_brief",
+      "reader": "fixture",
+      "note": null
+    },
+    {
+      "reply_id": "a07",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [
+        {
+          "quote": "Yes!!",
+          "start": 0,
+          "end": 5
+        },
+        {
+          "quote": "let me think about it and get back to you",
+          "start": 76,
+          "end": 117
+        }
+      ],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "ask_for_clarification",
+      "reader": "fixture",
+      "note": null
+    },
+    {
+      "reply_id": "a08",
+      "label": "Yes",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [
+        {
+          "quote": "Yes, happy to go ahead!",
+          "start": 0,
+          "end": 23
+        }
+      ],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "reconfirm_current_version",
+      "reader": "fixture",
+      "note": "This yes answers version 1; the current offer is version 2."
+    },
+    {
+      "reply_id": "a09",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a10",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a11",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a12",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a13",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a14",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a15",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a16",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a17",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a18",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a19",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    },
+    {
+      "reply_id": "a20",
+      "label": "Unclear",
+      "also": [],
+      "trust": "needs_human",
+      "evidence": [],
+      "terms": {
+        "fee_cents": null,
+        "deliverables": null,
+        "usage": null,
+        "exclusivity_days": null,
+        "deadline": null
+      },
+      "packages": [],
+      "questions": [],
+      "next_action": "manual_review",
+      "reader": "unavailable",
+      "note": "Not read: No API key configured."
+    }
+  ]
+}

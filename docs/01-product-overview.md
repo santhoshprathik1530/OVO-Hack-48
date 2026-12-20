@@ -130,7 +130,7 @@ Switching profiles proves the privacy rules on screen. Maya never sees the brand
 **01 · Brief and shortlist**
 - Load a brief from our kit or paste a synthetic one. Terms are extracted and editable.
 - The proposed fee is kept separate from the approved ceiling, and per-creator limits are kept separate from campaign totals. Missing terms show as "unknown", never zero.
-- The shortlist is in OVO's roster style: portrait, name, niche, platform, location, audience size.
+- The shortlist is in OVO's roster style: text-only rows with name, handle, niche, platform, city and audience size (no pictures).
 - Each eligible creator gets a one-sentence reason. A floor above the opening offer but within the ceiling is flagged as "gap to negotiate".
 - Excluded creators show with the rule that excluded them and a suggested backup.
 

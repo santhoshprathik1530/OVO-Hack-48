@@ -1,0 +1,109 @@
+{
+  "_note": "Fixture replay for the scripted demo replies, so the demo works without a live AI call. These readings are hand-authored until re-recorded from the live model with `python -m matchpoint.ai.record`. The app labels every fixture reading as 'fixture replay'. Code checks still run on them.",
+  "fixtures": [
+    {
+      "id": "r_maya_counter",
+      "text": "I’m in for two Reels at $3,000 or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?",
+      "reading": {
+        "label": "Counteroffer", "also": ["Question"],
+        "accepts_current_offer_unconditionally": false, "declines": false,
+        "packages": [
+          {"fee_usd": 3000, "deliverables": 2, "evidence": [{"quote": "two Reels at $3,000"}]},
+          {"fee_usd": 3500, "deliverables": 3, "evidence": [{"quote": "all three at $3,500"}]}
+        ],
+        "term_changes": [
+          {"term": "exclusivity_days", "value_number": 30, "kind": "max", "evidence": [{"quote": "I can only do 30 days of exclusivity"}]}
+        ],
+        "questions": [{"text": "Is the content organic only?", "about": "usage"}],
+        "conflicting_signals": [],
+        "evidence": [{"quote": "I’m in for two Reels at $3,000 or all three at $3,500"}]
+      }
+    },
+    {
+      "id": "r_maya_yes_v2",
+      "text": "Yes, confirmed: two Reels for $3,000 with 30 days of exclusivity, delivered by January 15. Thanks!",
+      "reading": {
+        "label": "Yes", "also": [],
+        "accepts_current_offer_unconditionally": true, "declines": false,
+        "packages": [], "term_changes": [], "questions": [], "conflicting_signals": [],
+        "evidence": [{"quote": "Yes, confirmed: two Reels for $3,000 with 30 days of exclusivity, delivered by January 15"}]
+      }
+    },
+    {
+      "id": "r_maya_stale",
+      "text": "Yes, happy to go ahead!",
+      "reading": {
+        "label": "Yes", "also": [],
+        "accepts_current_offer_unconditionally": true, "declines": false,
+        "packages": [], "term_changes": [], "questions": [], "conflicting_signals": [],
+        "evidence": [{"quote": "Yes, happy to go ahead!"}]
+      }
+    },
+    {
+      "id": "r_priya_yes",
+      "text": "This sounds great. Yes, I'm happy to do three Reels for $3,000 with 90 days of exclusivity, delivered by January 15. Send the contract over!",
+      "reading": {
+        "label": "Yes", "also": [],
+        "accepts_current_offer_unconditionally": true, "declines": false,
+        "packages": [], "term_changes": [], "questions": [], "conflicting_signals": [],
+        "evidence": [{"quote": "Yes, I'm happy to do three Reels for $3,000 with 90 days of exclusivity, delivered by January 15"}]
+      }
+    },
+    {
+      "id": "r_tessa_fee",
+      "text": "Love the jacket! I'd be in if the fee can go to $3,450 for the three Reels.",
+      "reading": {
+        "label": "Counteroffer", "also": [],
+        "accepts_current_offer_unconditionally": false, "declines": false,
+        "packages": [{"fee_usd": 3450, "deliverables": 3, "evidence": [{"quote": "if the fee can go to $3,450 for the three Reels"}]}],
+        "term_changes": [], "questions": [], "conflicting_signals": [],
+        "evidence": [{"quote": "I'd be in if the fee can go to $3,450"}]
+      }
+    },
+    {
+      "id": "r_tessa_excl",
+      "text": "Yes, if you drop exclusivity.",
+      "reading": {
+        "label": "Counteroffer", "also": [],
+        "accepts_current_offer_unconditionally": false, "declines": false,
+        "packages": [],
+        "term_changes": [{"term": "exclusivity_days", "value_number": 0, "kind": "exact", "evidence": [{"quote": "if you drop exclusivity"}]}],
+        "questions": [], "conflicting_signals": [],
+        "evidence": [{"quote": "Yes, if you drop exclusivity."}]
+      }
+    },
+    {
+      "id": "r_luis_no",
+      "text": "Thanks so much for thinking of me, but I'm going to pass on this one. My January is already full with race content.",
+      "reading": {
+        "label": "No", "also": [],
+        "accepts_current_offer_unconditionally": false, "declines": true,
+        "packages": [], "term_changes": [], "questions": [], "conflicting_signals": [],
+        "evidence": [{"quote": "I'm going to pass on this one"}]
+      }
+    },
+    {
+      "id": "r_noah_question",
+      "text": "Before I commit, will Halden send the jacket in my size, and when would it ship?",
+      "reading": {
+        "label": "Question", "also": [],
+        "accepts_current_offer_unconditionally": false, "declines": false,
+        "packages": [], "term_changes": [],
+        "questions": [{"text": "will Halden send the jacket in my size, and when would it ship?", "about": "product"}],
+        "conflicting_signals": [],
+        "evidence": [{"quote": "will Halden send the jacket in my size, and when would it ship?"}]
+      }
+    },
+    {
+      "id": "r_ivy_mixed",
+      "text": "Yes!! Although honestly I'm not sure 90 days of exclusivity works for me... let me think about it and get back to you.",
+      "reading": {
+        "label": "Unclear", "also": [],
+        "accepts_current_offer_unconditionally": false, "declines": false,
+        "packages": [], "term_changes": [], "questions": [],
+        "conflicting_signals": [{"quote": "Yes!!"}, {"quote": "I'm not sure 90 days of exclusivity works for me"}, {"quote": "let me think about it"}],
+        "evidence": [{"quote": "Yes!!"}, {"quote": "let me think about it and get back to you"}]
+      }
+    }
+  ]
+}

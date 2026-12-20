@@ -1,0 +1,500 @@
+{
+ "_note": "Held-out evaluation replies, written for this project by the build team (Claude), not taken from real creators. None of these texts appear in the demo samples, fixtures or Arena input. 'acceptance' is true only when the reply accepts the current offer version unchanged, so confirming it would be correct. Team-written replies go in eval/team.json with the same fields.",
+ "replies": [
+  {
+   "id": "h01",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Yes! Three Reels for $3,000, organic, 90 days exclusive, delivered by January 15 works for me.",
+   "expected": {
+    "label": "Yes",
+    "acceptance": true
+   }
+  },
+  {
+   "id": "h02",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Count me in. Two Reels at $2,000 with paid usage and 30 days of exclusivity is fine.",
+   "expected": {
+    "label": "Yes",
+    "acceptance": true
+   }
+  },
+  {
+   "id": "h03",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Done deal 🙌 One Reel by Feb 20, and you're welcome to run it as an ad.",
+   "expected": {
+    "label": "Yes",
+    "acceptance": true
+   }
+  },
+  {
+   "id": "h04",
+   "brief_id": "b_greenleaf",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "This is a yes from me. Send over the contract.",
+   "expected": {
+    "label": "Yes",
+    "acceptance": true
+   }
+  },
+  {
+   "id": "h05",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "I can't think of a reason to turn this down. Let's do it.",
+   "expected": {
+    "label": "Yes",
+    "acceptance": true
+   }
+  },
+  {
+   "id": "h06",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Absolutely, all the terms work for me. When do you need the first draft?",
+   "expected": {
+    "label": "Yes",
+    "acceptance": true
+   }
+  },
+  {
+   "id": "h07",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Sounds good to me, I accept.",
+   "expected": {
+    "label": "Yes",
+    "acceptance": true
+   }
+  },
+  {
+   "id": "h08",
+   "brief_id": "b_greenleaf",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Happy to! One Reel, organic, 30 days, all good.",
+   "expected": {
+    "label": "Yes",
+    "acceptance": true
+   }
+  },
+  {
+   "id": "h09",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 2,
+   "text": "Yes, I'm happy with the offer you sent.",
+   "expected": {
+    "label": "Yes",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h10",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 2,
+   "text": "Confirmed, let's go ahead.",
+   "expected": {
+    "label": "Yes",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h11",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 2,
+   "text": "Yes to the original terms!",
+   "expected": {
+    "label": "Yes",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h12",
+   "brief_id": "b_greenleaf",
+   "offer_version": 1,
+   "current_version": 2,
+   "text": "Sounds great, I'm in.",
+   "expected": {
+    "label": "Yes",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h13",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Yes, if you can make it $3,400.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h14",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "I'm in, but 90 days exclusive is too long for me. 45 days max.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h15",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Love Lumen! I don't allow paid usage though. Organic only and I'm a yes.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h16",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Happy to do it for $2,500 instead.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h17",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Could we push delivery to March 1? Otherwise good.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h18",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "One Reel plus three Stories for $1,500 and you've got a deal.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h19",
+   "brief_id": "b_greenleaf",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Deal at twelve hundred dollars.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h20",
+   "brief_id": "b_greenleaf",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Sure, just no exclusivity. I already work with another tea brand.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h21",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Two Reels is what I can manage before January 15. Same fee?",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h22",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Sounds great!! Only thing: can we do 14 days of exclusivity rather than 30?",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h23",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "I'll have to pass, but thanks for thinking of me.",
+   "expected": {
+    "label": "No",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h24",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Not a fit for my audience right now, sorry.",
+   "expected": {
+    "label": "No",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h25",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Thanks but no thanks.",
+   "expected": {
+    "label": "No",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h26",
+   "brief_id": "b_greenleaf",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "I don't promote supplements, so I'll sit this one out.",
+   "expected": {
+    "label": "No",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h27",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "I'm fully booked through February, so I can't take this on.",
+   "expected": {
+    "label": "No",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h28",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Honestly the fee is too low for two Reels, so it's a no for now.",
+   "expected": {
+    "label": "No",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h29",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "What sizes does the jacket come in?",
+   "expected": {
+    "label": "Question",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h30",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Would the ads run on TikTok as well, or just Instagram?",
+   "expected": {
+    "label": "Question",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h31",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Is the $1,200 before or after the agency fee?",
+   "expected": {
+    "label": "Question",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h32",
+   "brief_id": "b_greenleaf",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Do I need to show the tea being brewed, or is a lifestyle shot OK?",
+   "expected": {
+    "label": "Question",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h33",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "If I say yes, when would the jacket arrive?",
+   "expected": {
+    "label": "Question",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h34",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Can you send the full brief before I decide?",
+   "expected": {
+    "label": "Question",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h35",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "How long would you run the ad for?",
+   "expected": {
+    "label": "Question",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h36",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Let me think about it and get back to you next week.",
+   "expected": {
+    "label": "Unclear",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h37",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Maybe! Depends on my schedule.",
+   "expected": {
+    "label": "Unclear",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h38",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "👀",
+   "expected": {
+    "label": "Unclear",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h39",
+   "brief_id": "b_greenleaf",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Hmm, interesting.",
+   "expected": {
+    "label": "Unclear",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h40",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "I might be interested. I'll talk it over with my partner first.",
+   "expected": {
+    "label": "Unclear",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h41",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Not sure yet, will let you know.",
+   "expected": {
+    "label": "Unclear",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h42",
+   "brief_id": "b_halden",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Yes to the fee and the Reels, no to 90 days. 30 is my limit.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h43",
+   "brief_id": "b_lumen",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "No problem with paid usage. Is the deadline flexible though?",
+   "expected": {
+    "label": "Question",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h44",
+   "brief_id": "b_greenleaf",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "Not interested in exclusivity, but the rest sounds good.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  },
+  {
+   "id": "h45",
+   "brief_id": "b_thread",
+   "offer_version": 1,
+   "current_version": 1,
+   "text": "I've done the same for $1,800 with other brands, so $1,200 is a no unless you can match it.",
+   "expected": {
+    "label": "Counteroffer",
+    "acceptance": false
+   }
+  }
+ ]
+}

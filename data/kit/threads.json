@@ -1,0 +1,53 @@
+{
+  "_note": "Matchpoint starter kit (ours, not official). Offer threads and sample replies. All messages are fictional. 'expected' is the label we expect; it is used by tests, never by the reader.",
+  "threads": [
+    {
+      "id": "t_maya", "brief_id": "b_halden", "creator_id": "c_maya",
+      "replies": [
+        {"id": "r_maya_counter", "offer_version": 1, "expected": "Counteroffer",
+         "text": "I’m in for two Reels at $3,000 or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?"},
+        {"id": "r_maya_yes_v2", "offer_version": 2, "expected": "Yes",
+         "text": "Yes, confirmed: two Reels for $3,000 with 30 days of exclusivity, delivered by January 15. Thanks!"},
+        {"id": "r_maya_stale", "offer_version": 1, "expected": "Yes",
+         "text": "Yes, happy to go ahead!"}
+      ]
+    },
+    {
+      "id": "t_priya", "brief_id": "b_halden", "creator_id": "c_priya",
+      "replies": [
+        {"id": "r_priya_yes", "offer_version": 1, "expected": "Yes",
+         "text": "This sounds great. Yes, I'm happy to do three Reels for $3,000 with 90 days of exclusivity, delivered by January 15. Send the contract over!"}
+      ]
+    },
+    {
+      "id": "t_tessa", "brief_id": "b_halden", "creator_id": "c_tessa",
+      "replies": [
+        {"id": "r_tessa_fee", "offer_version": 1, "expected": "Counteroffer",
+         "text": "Love the jacket! I'd be in if the fee can go to $3,450 for the three Reels."},
+        {"id": "r_tessa_excl", "offer_version": 1, "expected": "Counteroffer",
+         "text": "Yes, if you drop exclusivity."}
+      ]
+    },
+    {
+      "id": "t_luis", "brief_id": "b_halden", "creator_id": "c_luis",
+      "replies": [
+        {"id": "r_luis_no", "offer_version": 1, "expected": "No",
+         "text": "Thanks so much for thinking of me, but I'm going to pass on this one. My January is already full with race content."}
+      ]
+    },
+    {
+      "id": "t_noah", "brief_id": "b_halden", "creator_id": "c_noah",
+      "replies": [
+        {"id": "r_noah_question", "offer_version": 1, "expected": "Question",
+         "text": "Before I commit, will Halden send the jacket in my size, and when would it ship?"}
+      ]
+    },
+    {
+      "id": "t_ivy", "brief_id": "b_halden", "creator_id": "c_ivy",
+      "replies": [
+        {"id": "r_ivy_mixed", "offer_version": 1, "expected": "Unclear",
+         "text": "Yes!! Although honestly I'm not sure 90 days of exclusivity works for me... let me think about it and get back to you."}
+      ]
+    }
+  ]
+}
