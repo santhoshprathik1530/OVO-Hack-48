@@ -138,7 +138,7 @@ export function FindMyYes() {
         <div className="pending">
           <p className="status st-awaiting_creator">{deal.label}</p>
           <p>Nothing is agreed until {first} accepts v{sentVersion?.version}.</p>
-          <button className="btn o" onClick={() => patch({ role: "creator" })}>View as {first} <Arrow /></button>
+          <button className="btn o" onClick={() => patch({ role: "creator", me: cid })}>View as {first} <Arrow /></button>
         </div>
       ) : (
         <Btn kind="r" onClick={approve}>Send to {first} (offer v{(cur.version ?? 1) + 1}) <Arrow /></Btn>

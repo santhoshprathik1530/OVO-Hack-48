@@ -6,7 +6,6 @@ import { TERM_ROWS, date, termValue } from "../format";
 import { Arrow, Btn, Head, Kicker } from "../components/ui";
 import { DealDone } from "../components/guide";
 
-const ME = "c_maya";
 const list = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean);
 
 function Profile({ c, onChange }: { c: Creator; onChange: (c: Creator) => void }) {
@@ -38,6 +37,7 @@ function Profile({ c, onChange }: { c: Creator; onChange: (c: Creator) => void }
 
 export function CreatorHome() {
   const { s, brief, creator, run, patch, setDeal, updateCreator, learn } = useApp();
+  const ME = s.me;
   const [text, setText] = useState("");
   const me = creator(ME);
   if (!me || !brief) return null;
@@ -52,7 +52,7 @@ export function CreatorHome() {
       const res = await api.deal("accept", { deal: d, version });
       setDeal(ME, res);
       await learn(ME, { deal: res.deal });
-      patch((p) => ({ log: [...p.log, `Maya accepted version ${version}.`] }));
+      patch((p) => ({ log: [...p.log, `${me!.name} accepted version ${version}.`] }));
     });
   }
 
@@ -60,7 +60,7 @@ export function CreatorHome() {
     if (!text.trim() || !current) return;
     patch((p) => ({
       inbox: [...p.inbox, { id: `m_${Date.now()}`, creator_id: ME, text: text.trim(), offer_version: current.version, from_creator_view: true }],
-      log: [...p.log, `Maya sent a ${kind.toLowerCase()} on version ${current.version}.`],
+      log: [...p.log, `${me!.name} sent a ${kind.toLowerCase()} on version ${current.version}.`],
     }));
     setText("");
   }
@@ -68,27 +68,30 @@ export function CreatorHome() {
   return (
     <div className="screen creator">
       <section className="col">
-        <Kicker n="01">Your profile</Kicker>
+        <Kicker n="1">Your profile</Kicker>
         <Head sub="Your minimum rate is private. Brands never see it.">{me.name}.</Head>
+        <div className="saved">
+          <p className="m label-s">Saved about you</p>
+          <p className="hint">Only limits you stated and deals you agreed. Each expires; delete any time.</p>
+          {mine.length === 0 ? <p className="empty">Nothing saved yet.</p> : (
+            <ul className="memory">
+              {mine.map((m) => (
+                <li key={m.kind + m.term + m.recorded_on + m.text}>
+                  <p>{m.text}</p>
+                  {m.quote && <p className="hint">You wrote: “{m.quote}”</p>}
+                  <p className="m">{m.source} · {date(m.recorded_on)} · expires {date(m.expires_on)}</p>
+                  <button className="btn o sm" onClick={() => patch((p) => ({ memory: p.memory.filter((x) => x !== m), log: [...p.log, `${me!.name} deleted a saved fact.`] }))}>Delete</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <p className="m label-s">Your details</p>
         <Profile c={me} onChange={updateCreator} />
-        <Kicker n="3">Saved about you</Kicker>
-        <p className="hint">Only limits you stated and deals you agreed. Each expires; delete any time.</p>
-        {mine.length === 0 ? <p className="empty">Nothing remembered yet.</p> : (
-          <ul className="memory">
-            {mine.map((m) => (
-              <li key={m.kind + m.term + m.recorded_on + m.text}>
-                <p>{m.text}</p>
-                {m.quote && <p className="hint">You wrote: “{m.quote}”</p>}
-                <p className="m">{m.source} · {date(m.recorded_on)} · expires {date(m.expires_on)}</p>
-                <button className="btn o sm" onClick={() => patch((p) => ({ memory: p.memory.filter((x) => x !== m), log: [...p.log, "Maya deleted a remembered fact."] }))}>Delete</button>
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
 
       <section className="col wide">
-        <Kicker n="02">Offers</Kicker>
+        <Kicker n="2">Offers</Kicker>
         <Head sub="You can accept the current offer only.">{brief.brand}.</Head>
         {!d && <p>No offers yet.</p>}
         {d && <DealDone deal={d} format={brief.format} who="You" />}

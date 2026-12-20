@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "./api";
-import type { AppState, Brief, Creator, Deal, DealOut, InboxReply, Kit, Limits, Reading, Role, Screen, Terms } from "./types";
+import type { AppState, Brief, Creator, Deal, DealOut, InboxReply, Kit, Limits, Memory, Reading, Role, Screen, Terms } from "./types";
 
-const KEY = "matchpoint-demo-v1";
+const KEY = "matchpoint-demo-v2";
 const DEMO_BRIEF = "b_halden";
 const DEMO_CREATOR = "c_maya";
 // Replies already waiting when the demo opens (the rest are samples the manager can pick).
@@ -11,8 +11,20 @@ const WAITING = ["r_maya_counter", "r_priya_yes", "r_tessa_fee", "r_luis_no", "r
 const blank: AppState = {
   role: null, screen: "brief", kit: null, briefId: DEMO_BRIEF, creatorId: DEMO_CREATOR, deals: {}, readings: {},
   inbox: [], approvals: [], limits: null, preference: "fewest", chosen: {}, drafts: {}, declined: [], contacted: [],
-  screenShare: false, memory: [], log: [],
+  screenShare: false, me: DEMO_CREATOR, memory: [], log: [],
 };
+
+// Priya worked with OVO before, so Matchpoint already has two facts about them: a limit in Priya's own words and a past deal.
+// Same rules as anything learned live: a source, an expiry, and a past price is never a rate.
+const RETURNING: Memory[] = [
+  { creator_id: "c_priya", kind: "stated_limit", term: "exclusivity_days", value: 90, terms: null,
+    text: "Priya accepts at most 90 days of exclusivity.", source: "Priya's reply on the Greenleaf Tea Co. offer",
+    quote: "I never go past 90 days of exclusivity", recorded_on: "2026-10-02", expires_on: "2027-03-31" },
+  { creator_id: "c_priya", kind: "agreed_deal", term: "deal", value: null,
+    terms: { fee_cents: 240000, deliverables: 2, usage: "paid", exclusivity_days: 60, deadline: "2026-09-30" },
+    text: "Agreed with Greenleaf Tea Co.: 2 Reels for $2,400, 60 days of exclusivity. A past agreement, not Priya's standard rate.",
+    source: "Priya confirmed version 1 of the Greenleaf Tea Co. offer", quote: null, recorded_on: "2026-08-14", expires_on: "2027-08-14" },
+];
 
 function load(): AppState | null {
   try {
@@ -33,7 +45,7 @@ async function seed(kit: Kit): Promise<AppState> {
   }
   const inbox: InboxReply[] = threads.flatMap((t) =>
     t.replies.filter((r) => WAITING.includes(r.id)).map((r) => ({ id: r.id, creator_id: t.creator_id, text: r.text, offer_version: r.offer_version, from_creator_view: false })));
-  return { ...blank, kit, deals, inbox, contacted: threads.map((t) => t.creator_id), limits: limitsOf(brief) };
+  return { ...blank, kit, deals, inbox, contacted: threads.map((t) => t.creator_id), limits: limitsOf(brief), memory: RETURNING };
 }
 
 export const limitsOf = (b: Brief): Limits => ({
@@ -50,7 +62,7 @@ interface Ctx {
   brief: Brief | null;
   creator: (id: string) => Creator | undefined;
   current: (creatorId: string) => { version: number; terms: Terms } | null;
-  signIn: (r: Role) => void;
+  signIn: (r: Role, me?: string) => void;
   go: (screen: Screen, creatorId?: string) => void;
   reset: () => Promise<void>;
   run: <T>(label: string, f: () => Promise<T>) => Promise<T | undefined>;
@@ -121,14 +133,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const v = d.versions[d.versions.length - 1];
         return { version: v.version, terms: v.terms };
       },
-      signIn: (role) => patch({ role, screen: "brief" }),
+      signIn: (role, me) => patch(me ? { role, me, screen: "brief" } : { role, screen: "brief" }),
       go: (screen, creatorId) => patch(creatorId ? { screen, creatorId } : { screen }),
       reset: async () => {
         localStorage.removeItem(KEY);
         setReady(false);
         const kit = await api.kit();
         const seeded = await seed(kit);
-        setS((prev) => ({ ...seeded, role: prev.role }));
+        setS((prev) => ({ ...seeded, role: prev.role, me: prev.me }));
         setReady(true);
       },
       setDeal: (id, d) => patch((p) => ({ deals: { ...p.deals, [id]: d } })),

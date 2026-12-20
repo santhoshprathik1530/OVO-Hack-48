@@ -2,10 +2,11 @@ import { useApp } from "../store";
 import type { Role } from "../types";
 import { Arrow } from "../components/ui";
 
-const PROFILES: { role: Role; n: string; who: string; what: string; sees: string }[] = [
-  { role: "manager", n: "01", who: "Talent manager", what: "OVO Talent", sees: "Finds creators, reads replies, negotiates the deal." },
-  { role: "brand", n: "02", who: "Halden Athletic", what: "Brand", sees: "Sets the brief and budget. Approves anything over budget." },
-  { role: "creator", n: "03", who: "Maya Reyes", what: "Creator", sees: "Sets their rates and limits. Accepts or counters offers." },
+const PROFILES: { role: Role; me?: string; n: string; who: string; what: string; sees: string }[] = [
+  { role: "creator", me: "c_maya", n: "01", who: "Maya Reyes", what: "Creator · new", sees: "Sets their rates and limits. Accepts or counters offers." },
+  { role: "creator", me: "c_priya", n: "02", who: "Priya Nair", what: "Creator · returning", sees: "Worked with OVO before. Sees what Matchpoint saved about them." },
+  { role: "brand", n: "03", who: "Halden Athletic", what: "Brand", sees: "Sets the brief and budget. Approves anything over budget." },
+  { role: "manager", n: "04", who: "Talent manager", what: "OVO Talent", sees: "Finds creators, reads replies, negotiates the deal." },
 ];
 
 export function SignIn() {
@@ -18,8 +19,8 @@ export function SignIn() {
       <p className="m demo-note">Pick a view · demo accounts</p>
       <ul className="profiles">
         {PROFILES.map((p) => (
-          <li key={p.role}>
-            <button className="profile" onClick={() => signIn(p.role)}>
+          <li key={p.who}>
+            <button className="profile" onClick={() => signIn(p.role, p.me)}>
               <span className="m num">{p.n} — {p.what}</span>
               <span className="b name">{p.who}.</span>
               <span className="sees">{p.sees}</span>

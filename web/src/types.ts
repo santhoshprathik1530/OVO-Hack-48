@@ -103,6 +103,7 @@ export interface AppState {
   declined: string[];
   contacted: string[];
   screenShare: boolean;
+  me: string;                      // which creator is signed in, in the creator view
   memory: Memory[];
   log: string[];
 }

@@ -4,7 +4,6 @@ import type { Deal } from "../types";
 import { TERM_ROWS, termValue } from "../format";
 import { Arrow } from "./ui";
 
-const ROLE_LINE = { brand: "Halden Athletic, the brand", creator: "Maya Reyes, the creator" } as const;
 
 function Banner({ kind, lead, children, action }: { kind: "todo" | "role" | "done"; lead: string; children: ReactNode; action?: ReactNode }) {
   return (
@@ -41,7 +40,7 @@ export function NextStep() {
     const sent = d.status === "awaiting_creator" && d.versions.length > 1;
     if (sent) {
       return <Banner kind="todo" lead="Next">New offer v{cur?.version} sent. {first} accepts or replies. See it from {first}’s side.
-        {btn(`View as ${first}`, () => patch({ role: "creator" }))}</Banner>;
+        {btn(`View as ${first}`, () => patch({ role: "creator", me: cid }))}</Banner>;
     }
     if (s.approvals.some((a) => a.status === "open" && a.creator_id === cid)) {
       return <Banner kind="todo" lead="Next">The brand has to approve the budget raise.
@@ -59,9 +58,10 @@ export function NextStep() {
 
 /** Shown when the brand or creator view is open, so viewers know whose screen this is. */
 export function RoleBanner() {
-  const { s, patch } = useApp();
+  const { s, patch, creator } = useApp();
   if (s.role !== "brand" && s.role !== "creator") return null;
-  const d = s.deals.c_maya?.deal;
+  const d = s.deals[s.me]?.deal;
+  const who = s.role === "brand" ? "Halden Athletic, the brand" : `${creator(s.me)?.name}, a creator`;
   let hint = "";
   if (s.role === "creator") {
     hint = d?.status === "confirmed" ? "Deal agreed ✓" : d?.status === "declined" ? "" : `Next: accept offer v${d?.versions.length ?? 1} or reply.`;
@@ -71,7 +71,7 @@ export function RoleBanner() {
   }
   return (
     <Banner kind="role" lead="Viewing as" action={<button className="btn w sm" onClick={() => patch({ role: "manager" })}>Back to talent manager</button>}>
-      <strong>{ROLE_LINE[s.role]}.</strong> This is what they see. {hint}
+      <strong>{who}.</strong> This is what they see. {hint}
     </Banner>
   );
 }

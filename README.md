@@ -8,21 +8,24 @@ A brand sends an offer. Creators reply in their own words: a yes, a no, a questi
 
 Everything in the demo is fictional and US-only (fees in USD). Nothing is sent anywhere: every outbound action is simulated.
 
-## The three profiles
+## The four demo views
 
 | Profile | What they do | What they never see |
 |---|---|---|
 | **Talent manager** (OVO) | 1 Shortlist · 2 Replies · 3 Negotiate | — (sees private numbers with lock tags; **Hide private numbers** masks them) |
 | **Brand** (Halden Athletic) | Edits the brief and its limits, approves or declines budget requests, sees each creator's status | Creators' private minimum rates |
-| **Creator** (Maya Reyes) | Edits their profile, accepts the current offer or replies with a counter or a question, sees and deletes what Matchpoint saved about them | The brand's max budget and minimums |
+| **Creator, new** (Maya Reyes) | Edits their profile, accepts the current offer or replies with a counter or a question, sees and deletes what Matchpoint saved about them | The brand's max budget and minimums |
+| **Creator, returning** (Priya Nair) | The same, but starts with two saved facts from a past campaign: an exclusivity limit in Priya's own words and a past deal | The brand's max budget and minimums |
 
 Switch profiles from the menu at the top right. In the brand and creator views a black **Viewing as** bar says whose screen it is, with a button back to the talent manager. Open **Who sees what** in the app footer for the full visibility table.
 
-## The demo in two minutes
+## The demo in three minutes
+
+Start with the creators and the brand to see whose private numbers are whose: **Maya** (new, nothing saved yet), **Priya** (returning, with **Saved about you** already filled in), then **Halden Athletic** (the brief and its private limits). Then sign in as the talent manager. The full spoken walkthrough is in `docs/04-video-script.md`.
 
 A red **Next** bar under the campaign header always says what to do next, so a first-time viewer can follow along without reading every panel.
 
-1. Sign in as the **Talent manager**. **1 Shortlist** ranks seven creators who fit the brief and lists five as **Ruled out**, each with a reason. A **Not available** note shows the biggest name who can't take the job and who to try instead.
+1. Sign in as the **Talent manager**. **1 Shortlist** ranks seven creators who fit the brief and lists five as **Ruled out**, each with a reason. A **Not available** note shows the biggest name who can't take the job and who to try instead (Priya, whose saved facts show on the row).
 2. **2 Replies** → **Read reply** on Maya's message: *"I'm in for two Reels at $3,000 or all three at $3,500. I can only do 30 days of exclusivity. Is the content organic only?"* One sentence sums it up: *"Maya will do it with changes and gave 2 options. Also asked about usage rights."* Maya's exact words are highlighted. **What Maya changed** lists only the changed terms (old → new, and what to do); the full table is under **Compare all terms**. Each price stays paired with its own number of Reels.
 3. **3 Negotiate** opens on the answer: **Option A** (same price, one fewer Reel) as the best fit, with one **Use this offer** button.
 4. Open **What if…?**, set the brand's max budget to $3,200 and the minimum to 3 Reels: no option works, and the screen says why (*"Option A: Two Reels is one short of the 3-Reel minimum. Option B: $3,500 is $300 over the $3,200 budget."*), with ways to get to yes and who decides each. Back to 2 Reels: Option A works again. **Use this offer**, check the draft, then **Send to Maya**. The offer becomes version 2.

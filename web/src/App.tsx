@@ -11,10 +11,16 @@ import { Results } from "./screens/Results";
 import { WhoSees } from "./screens/WhoSees";
 import { NextStep, RoleBanner } from "./components/guide";
 
-const ROLE_NAME: Record<Role, string> = { manager: "Talent manager", brand: "Halden Athletic", creator: "Maya Reyes" };
+const VIEWS: { role: Role; me?: string; name: string; tag: string }[] = [
+  { role: "creator", me: "c_maya", name: "Maya Reyes", tag: "creator" },
+  { role: "creator", me: "c_priya", name: "Priya Nair", tag: "creator" },
+  { role: "brand", name: "Halden Athletic", tag: "brand" },
+  { role: "manager", name: "Talent manager", tag: "OVO" },
+];
 
 function Header() {
-  const { s, patch, go, reset } = useApp();
+  const { s, patch, go, reset, creator } = useApp();
+  const current = s.role === "creator" ? creator(s.me)?.name : VIEWS.find((v) => v.role === s.role)?.name;
   const [menu, setMenu] = useState(false);
   const tabs = [
     { id: "brief" as const, n: "1", t: "Shortlist" },
@@ -46,16 +52,19 @@ function Header() {
         )}
         <div className="switch">
           <button className="btn o sm" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-            {s.role ? ROLE_NAME[s.role] : "Sign in"} <span aria-hidden>▾</span>
+            {current ?? "Sign in"} <span aria-hidden>▾</span>
           </button>
           {menu && (
             <div className="menu" role="menu">
               <p className="m">View as</p>
-              {(["manager", "brand", "creator"] as Role[]).map((r) => (
-                <button key={r} role="menuitem" className={s.role === r ? "on" : ""} onClick={() => { patch({ role: r }); setMenu(false); }}>
-                  {ROLE_NAME[r]} <span className="m">{r === "manager" ? "OVO" : r}</span>
-                </button>
-              ))}
+              {VIEWS.map((v) => {
+                const on = s.role === v.role && (!v.me || v.me === s.me);
+                return (
+                  <button key={v.name} role="menuitem" className={on ? "on" : ""} onClick={() => { patch(v.me ? { role: v.role, me: v.me } : { role: v.role }); setMenu(false); }}>
+                    {v.name} <span className="m">{v.tag}</span>
+                  </button>
+                );
+              })}
               <hr />
               <button role="menuitem" onClick={async () => { setMenu(false); await reset(); }}>Reset demo <span className="m">↺</span></button>
             </div>
