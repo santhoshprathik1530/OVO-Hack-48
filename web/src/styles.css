@@ -376,3 +376,38 @@ details.whatif > summary .m { color: var(--mute); margin-left: 6px; }
   .guide .btn { margin: 8px 0 0; }
 }
 .saved { margin: 26px 0 0; padding-top: 14px; border-top: 1px solid var(--ink); }
+
+/* ---------- Campaign: budget, best lineup, read all, fill the spot, corrections ---------- */
+.budget { margin-top: 10px; max-width: 640px; }
+.budget .meter { height: 6px; background: var(--line); display: flex; overflow: hidden; }
+.budget .meter .agreed { background: var(--ink); }
+.budget .meter .talks { background: var(--red); opacity: .55; }
+.budget p.m { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 0; font-size: 10.5px; color: var(--mute); }
+.budget p.m b { font-weight: 500; color: var(--ink); margin-right: 4px; }
+.lineup { background: #fff; box-shadow: inset 4px 0 0 var(--red); padding: 16px 18px; margin: 4px 0 18px; }
+.lineup .label-s { margin-top: 0; }
+.lineup .who { font-size: 24px; margin: 2px 0 6px; }
+.lineup .why { color: var(--mute); font-size: 14px; margin: 0 0 12px; max-width: 62ch; }
+.lineup .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.tag.pick { margin-left: 8px; color: var(--red); box-shadow: inset 0 0 0 1px var(--red); vertical-align: 3px; }
+.roster .who .tag.minor { margin-left: 8px; vertical-align: 3px; }
+.roster .verdict { font-size: 13.5px; margin: 6px 0 0; color: var(--ink); }
+.roster .memo { font-size: 13px; margin: 6px 0 0; color: #2E4C8C; }
+.fillspot { background: #fff; box-shadow: inset 4px 0 0 var(--red); padding: 16px 18px; margin: 18px 0; }
+.fillspot .label-s { margin-top: 0; }
+.fillspot ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.fillspot li { box-shadow: inset 0 0 0 1px var(--line); padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.fillspot li p { margin: 0; }
+.fillspot li .tag { margin-left: 6px; vertical-align: 2px; }
+.fillspot .tot { font-size: 13.5px; }
+.fillspot li .btn { margin-top: auto; align-self: flex-start; }
+.reply .fillspot { margin-top: 12px; }
+.fixlink { margin-left: auto; }
+.tag.fixed { color: #2E4C8C; box-shadow: inset 0 0 0 1px #2E4C8C; }
+.fix { background: #fff; box-shadow: inset 0 0 0 1px var(--line); padding: 12px 14px; margin: 10px 0; }
+.fix .label-s { margin-top: 0; }
+.fix .row { display: flex; gap: 14px; align-items: center; margin-top: 10px; }
+.fix .hint { margin: 8px 0 0; }
+.pkg .campline { color: var(--mute); margin: 4px 0 8px; }
+.brand .total { margin-top: 12px; }
+@media (max-width: 600px) { .budget p.m { gap: 4px 12px; } .lineup .who { font-size: 20px; } }

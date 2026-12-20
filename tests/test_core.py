@@ -277,3 +277,58 @@ def test_memory_records_only_confirmed_deals_and_expires():
     got = memory.from_deal(d, "Halden Athletic", "Reel", date(2026, 12, 20))
     assert len(got) == 1 and "not Maya's standard rate" in got[0].text
     assert memory.merge(got, [], date(2028, 1, 1)) == []
+
+
+# ---------- lineup: best group for the campaign budget ----------
+
+def test_lineup_picks_best_fits_inside_budget():
+    from matchpoint.match.lineup import best_lineup
+    k = load_kit()
+    b = k.brief("b_halden")
+    sl = shortlist(b, k.creators)
+    L = best_lineup(sl, b.offer, 4, 1_500_000)
+    assert L.feasible and len(L.picks) == 4 and L.groups_checked == 35
+    assert L.total_cents <= 1_500_000
+    assert {p.creator_id for p in L.picks} == {"c_priya", "c_maya", "c_luis", "c_tessa"}
+
+
+def test_lineup_matches_brute_force_on_tight_budgets():
+    """Cross-check against a separate brute force for many budgets."""
+    from itertools import combinations
+    from matchpoint.match.lineup import best_lineup, expected_cost
+    k = load_kit()
+    b = k.brief("b_halden")
+    sl = shortlist(b, k.creators)
+    for budget in range(900_000, 1_600_000, 25_000):
+        L = best_lineup(sl, b.offer, 4, budget)
+        fits = [g for g in combinations(sl.eligible, 4) if sum(expected_cost(r, b.offer) for r in g) <= budget]
+        if not fits:
+            assert not L.feasible
+            continue
+        top = max(sum(r.score for r in g) for g in fits)
+        assert L.feasible and sum(p.score for p in L.picks) == top and L.total_cents <= budget
+
+
+def test_lineup_keeps_agreed_and_skips_declined():
+    from matchpoint.match.lineup import best_lineup
+    k = load_kit()
+    b = k.brief("b_halden")
+    sl = shortlist(b, k.creators)
+    L = best_lineup(sl, b.offer, 4, 1_500_000, keep={"c_priya": 300_000, "c_maya": 300_000, "c_tessa": 345_000}, exclude=["c_luis"])
+    assert len(L.picks) == 1 and L.picks[0].creator_id not in ("c_luis", "c_priya", "c_maya", "c_tessa")
+    assert L.committed_cents == 945_000
+
+
+def test_memory_shapes_the_opening_offer():
+    from datetime import date
+    from matchpoint.engine.memory import Memory, opening_terms
+    m = Memory(creator_id="c_priya", kind="stated_limit", term="exclusivity_days", value=60, text="", source="Priya's reply on the Greenleaf Tea Co. offer",
+               quote="I never go past 60 days of exclusivity", recorded_on="2026-10-02", expires_on="2027-03-31")
+    t, note = opening_terms(OFFER, 30, [m], "c_priya", "Priya", date(2026, 12, 20))
+    assert t.exclusivity_days == 60 and t.fee_cents == OFFER.fee_cents and "60 days" in note
+    t, note = opening_terms(OFFER, 90, [m], "c_priya", "Priya", date(2026, 12, 20))   # below the brand's minimum: unchanged, warned
+    assert t == OFFER and "expect a counter" in note
+    t, note = opening_terms(OFFER, 30, [m], "c_priya", "Priya", date(2027, 4, 1))     # expired: ignored
+    assert t == OFFER and note is None
+    t, note = opening_terms(OFFER, 30, [m], "c_maya", "Maya", date(2026, 12, 20))     # someone else's memory
+    assert t == OFFER and note is None

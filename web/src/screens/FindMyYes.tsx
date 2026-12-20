@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { limitsOf, useApp } from "../store";
+import { campaignTotals } from "../campaign";
 import type { Option, Preference, SolveResult, Terms } from "../types";
 import { TERM_ROWS, money, termValue, toCents, toInt } from "../format";
 import { Arrow, Btn, Head, Kicker, Private, useMask } from "../components/ui";
@@ -122,6 +123,7 @@ export function FindMyYes() {
   const others = res?.options.filter((o) => o !== rec) ?? [];
   const isChosen = (o: Option) => !!chosen && JSON.stringify(chosen) === JSON.stringify(o.terms);
   const confirmed = deal?.deal.status === "confirmed";
+  const tot = campaignTotals(s, brief);
 
   const card = (o: Option, big = false) => (
     <article key={o.id} className={`pkg ${o.feasible ? "ok" : "no"} ${big ? "rec top" : ""} ${isChosen(o) ? "chosen" : ""}`}>
@@ -133,6 +135,9 @@ export function FindMyYes() {
       <TermsList t={o.terms} changed={o.changed} format={brief.format} />
       <p className="sum">{o.feasible ? "✓ Works for the brand." : "✗ Doesn’t work."} {mask(o.summary)}.</p>
       {o.feasible && o.headroom_cents !== null && <p className="m">Under budget by: <Private who="Brand only">{money(o.headroom_cents)}</Private></p>}
+      {o.feasible && tot.budget !== null && o.terms.fee_cents !== null && (
+        <p className="m campline">Campaign: <Private who="Brand only" quiet>{money(tot.agreed + tot.talks - (tot.keep[cid] ?? 0) + o.terms.fee_cents)}</Private> of <Private who="Brand only" quiet>{money(tot.budget)}</Private></p>
+      )}
       {o.violations.map((v) => <p key={v} className="viol">{mask(v)}</p>)}
       {o.unknowns.map((v) => <p key={v} className="hint">{v}</p>)}
       {o.feasible && !confirmed && !isChosen(o) && <Btn kind={big ? "r" : "o"} onClick={() => choose(o)}>{big ? `Use this offer` : `Use ${o.name}`} <Arrow /></Btn>}

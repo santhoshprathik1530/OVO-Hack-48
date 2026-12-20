@@ -1,5 +1,6 @@
 import { limitsOf, useApp } from "../store";
 import { money } from "../format";
+import { campaignTotals } from "../campaign";
 import { Arrow, Btn, Head, Kicker } from "../components/ui";
 import { BriefEditor } from "./Brief";
 
@@ -16,7 +17,9 @@ export function BrandHome() {
 
   function decide(id: string, ok: boolean) {
     const a = s.approvals.find((x) => x.id === id)!;
-    if (ok) {
+    if (ok && a.kind === "fewer_creators") {
+      updateBrief({ ...brief!, creators_wanted: Math.max(1, (brief!.creators_wanted ?? 1) - 1) });
+    } else if (ok) {
       const ceiling = (brief!.limits.ceiling_cents ?? 0) + a.amount_cents;
       const nb = { ...brief!, limits: { ...brief!.limits, ceiling_cents: ceiling } };
       updateBrief(nb);
@@ -85,7 +88,10 @@ export function BrandHome() {
             })}
           </tbody>
         </table>
-        {s.contacted.length === 0 && <p className="hint">No offers sent yet.</p>}
+        {s.contacted.length === 0 ? <p className="hint">No offers sent yet.</p> : (() => {
+          const t = campaignTotals(s, brief);
+          return <p className="total"><strong>{money(t.agreed)}</strong> agreed{t.talks ? <>, {money(t.talks)} still in talks</> : null}, of your {money(t.budget)} budget · {t.agreedCount} of {t.wanted} creators agreed.</p>;
+        })()}
         </>}
       </section>
     </div>

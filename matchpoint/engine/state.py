@@ -57,9 +57,9 @@ class TransitionError(ValueError):
     pass
 
 
-def new_deal(brief_id: str, creator_id: str, creator_name: str, opening: Terms) -> Deal:
+def new_deal(brief_id: str, creator_id: str, creator_name: str, opening: Terms, note: Optional[str] = None) -> Deal:
     return Deal(brief_id=brief_id, creator_id=creator_id, creator_name=creator_name,
-                versions=[OfferVersion(version=1, terms=opening, note="Opening offer")],
+                versions=[OfferVersion(version=1, terms=opening, note=note or "Opening offer")],
                 history=[Event(kind="offered", detail="Opening offer sent (simulated).", version=1)])
 
 

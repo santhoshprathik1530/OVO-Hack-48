@@ -29,6 +29,7 @@ from matchpoint.engine import drafts, state  # noqa: E402
 from matchpoint.engine import memory as recall  # noqa: E402
 from matchpoint.engine.brief_parse import parse_brief  # noqa: E402
 from matchpoint.engine.solver import CreatorLimits, Preference, solve  # noqa: E402
+from matchpoint.match.lineup import best_lineup  # noqa: E402
 from matchpoint.match.ranker import next_eligible, shortlist  # noqa: E402
 from matchpoint.models import AskedQuestion, Brief, BrandLimits, Creator, Reading, Terms  # noqa: E402
 
@@ -86,6 +87,14 @@ class ShortlistIn(BaseModel):
     contacted: list[str] = Field(default_factory=list)
 
 
+class LineupIn(BaseModel):
+    brief: Brief
+    creators: list[Creator]
+    keep: dict[str, int] = Field(default_factory=dict)      # creator id -> cents: already agreed or in talks
+    exclude: list[str] = Field(default_factory=list)        # declined or unavailable
+    wanted: Optional[int] = None                            # defaults to the brief's creators_wanted
+
+
 class ReadIn(BaseModel):
     text: str
     offer: Terms
@@ -125,6 +134,9 @@ class DealIn(BaseModel):
     brief_id: Optional[str] = None
     creator_id: Optional[str] = None
     creator_name: Optional[str] = None
+    note: Optional[str] = None
+    memory: list[recall.Memory] = Field(default_factory=list)   # "new": shape the opening offer with what the creator told us before
+    today: Optional[str] = None
 
 
 # ---------- routes ----------
@@ -147,6 +159,15 @@ def api_shortlist(body: ShortlistIn):
     sl = shortlist(body.brief, body.creators, body.offer, body.limits, body.declined)
     nxt = next_eligible(sl, body.contacted)
     return {"shortlist": sl.model_dump(), "next": nxt.model_dump() if nxt else None}
+
+
+@app.post("/api/lineup")
+def api_lineup(body: LineupIn):
+    b = body.brief
+    sl = shortlist(b, body.creators, None, None, body.exclude)
+    wanted = body.wanted if body.wanted is not None else (b.creators_wanted or 1)
+    names = {c.id: c.name for c in body.creators}
+    return best_lineup(sl, b.offer, wanted, b.campaign_budget_cents, body.keep, body.exclude, names).model_dump()
 
 
 @app.post("/api/read")
@@ -222,9 +243,15 @@ def _deal_out(d: state.Deal):
 def api_deal(action: str, body: DealIn):
     try:
         if action == "new":
-            k = load_kit()
-            b = k.brief(body.brief_id) if body.terms is None else None
-            return _deal_out(state.new_deal(body.brief_id, body.creator_id, body.creator_name, body.terms or b.offer))
+            from datetime import date
+            b = load_kit().brief(body.brief_id)
+            terms, note = body.terms or b.offer, body.note
+            if body.memory:
+                first = (body.creator_name or "The creator").split(" ")[0]
+                today = date.fromisoformat(body.today) if body.today else date.today()
+                terms, learned = recall.opening_terms(terms, b.limits.min_exclusivity_days, body.memory, body.creator_id, first, today)
+                note = learned or note
+            return _deal_out(state.new_deal(body.brief_id, body.creator_id, body.creator_name, terms, note=note))
         if body.deal is None:
             raise HTTPException(400, "deal is required")
         if action == "reply":

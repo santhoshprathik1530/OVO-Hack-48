@@ -4,7 +4,9 @@ import { limitsOf, useApp } from "../store";
 import type { Brief, Shortlist, Usage } from "../types";
 import { date, followers, money, pad, toCents, toInt } from "../format";
 import { Arrow, Btn, Field, Head, Kicker, Private } from "../components/ui";
-import { StatusTag } from "../components/status";
+import { creatorStatus, StatusTag } from "../components/status";
+import { FillSpot, LineupBox, useLineup } from "../components/campaign";
+import { summary } from "./Reply";
 
 function NumIn({ value, onChange, prefix, suffix, label }: { value: number | null; onChange: (v: number | null) => void; prefix?: string; suffix?: string; label: string }) {
   const [txt, setTxt] = useState(value === null ? "" : String(value));
@@ -81,20 +83,24 @@ function PasteBrief({ brief }: { brief: Brief }) {
 }
 
 export function BriefScreen() {
-  const { s, brief, creator, run, updateBrief, patch, go, sendOffers } = useApp();
+  const { s, brief, creator, run, updateBrief, patch, go, sendOffers, readAll } = useApp();
   const [sl, setSl] = useState<Shortlist | null>(null);
+  const [readNote, setReadNote] = useState<string | null>(null);
+  const lineup = useLineup();
 
   useEffect(() => {
     if (!brief || !s.kit) return;
     const t = setTimeout(() => {
-      api.shortlist(brief, s.kit!.creators, s.declined, s.contacted).then((r) => setSl(r.shortlist)).catch(() => setSl(null));
+      // A creator who said no to this campaign stays in the list, marked Declined, so the manager sees the no.
+      api.shortlist(brief, s.kit!.creators, s.declined.filter((id) => !s.contacted.includes(id)), s.contacted).then((r) => setSl(r.shortlist)).catch(() => setSl(null));
     }, 150);
     return () => clearTimeout(t);
   }, [brief, s.kit, s.declined, s.contacted]);
 
   if (!brief) return null;
   const spot = sl?.spotlight;
-  const notSent = sl?.eligible.filter((r) => !s.deals[r.creator_id]).map((r) => r.creator_id) ?? [];
+  const fresh = s.contacted.filter((id) => creatorStatus(s, id)[0] === "New reply");
+  const picks = new Set(lineup?.picks.map((p) => p.creator_id) ?? []);
   const send = (ids: string[]) => run(ids.length === 1 ? `Sending the offer to ${creator(ids[0])?.name}` : `Sending the offer to ${ids.length} creators`, () => sendOffers(ids));
 
   return (
@@ -103,7 +109,7 @@ export function BriefScreen() {
         <Kicker>Brief</Kicker>
         <Head sub={<>{brief.goal}.</>}>{brief.brand}.</Head>
         <dl className="facts">
-          <div><dt className="m">Budget</dt><dd>{money(brief.campaign_budget_cents)} <span className="hint">total · {brief.creators_wanted ?? "?"} creators</span></dd></div>
+          <div><dt className="m">Budget</dt><dd><Private who="Brand only" quiet>{money(brief.campaign_budget_cents)}</Private> <span className="hint">total · {brief.creators_wanted ?? "?"} creators</span></dd></div>
           <div><dt className="m">Niches</dt><dd>{brief.niches.join(", ")}</dd></div>
           <div><dt className="m">Audience</dt><dd>{brief.min_audience ? followers(brief.min_audience) : "?"}–{brief.max_audience ? followers(brief.max_audience) : "?"} · US</dd></div>
           <div><dt className="m">Product</dt><dd>{brief.product ?? "Unknown"}</dd></div>
@@ -117,24 +123,40 @@ export function BriefScreen() {
       <section className="col wide">
         <Kicker>Shortlist</Kicker>
         <Head sub={sl ? `${sl.eligible.length} creators fit the brief · ${sl.excluded.length} ruled out` : "Matching…"}>Best matches.</Head>
-        {notSent.length > 1 && (
+        {lineup && <LineupBox lineup={lineup} />}
+        {fresh.length > 0 && (
           <div className="sendall">
-            <Btn kind="r" onClick={() => send(notSent)}>Send offer to all {notSent.length} <Arrow /></Btn>
-            <span className="hint">{money(brief.offer.fee_cents)} · {brief.offer.deliverables} {brief.format}s · same offer for everyone</span>
+            <Btn kind="r" onClick={() => run(`Reading ${fresh.length} replies`, async () => {
+              const r = await readAll();
+              setReadNote(r.failed.length ? `Read ${r.read}. Couldn’t read ${r.failed.join(", ")}: open them to retry or read them yourself.` : null);
+            })}>Read all {fresh.length} new {fresh.length === 1 ? "reply" : "replies"} <Arrow /></Btn>
+            <span className="hint">Claude reads each one, code checks it. Nothing is agreed until a creator says yes to the exact offer.</span>
           </div>
         )}
+        {readNote && <p className="hint err">{readNote}</p>}
         <div className="roster-head m" aria-hidden><span>#</span><span>Creator</span><span>Their min. rate · private</span><span>Status</span></div>
         <ol className="roster">
           {sl?.eligible.map((r) => {
             const c = creator(r.creator_id)!;
             const d = s.deals[c.id];
             const saved = s.memory.filter((m) => m.creator_id === c.id && !m.source.includes(brief.brand));  // from earlier campaigns
+            const limit = saved.find((m) => m.kind === "stated_limit" && m.term === "exclusivity_days" && m.value !== null && m.value < (brief.offer.exclusivity_days ?? 0));
+            const note = d?.deal.versions[0].note;
+            const reading = s.readings[c.id];
+            const first = c.name.split(" ")[0];
             return (
               <li key={c.id} className={c.id === s.creatorId && d ? "sel" : ""}>
                 <span className="m n">{pad(r.rank)}</span>
                 <div className="who">
-                  <p><span className="b name">{c.name}</span>{saved.length > 0 && <span className="tag ret" title={saved.map((m) => `${m.text} (until ${date(m.expires_on)})`).join("\n")}>Returning</span>}</p>
-                  <p className="m meta">{followers(c.followers)} followers · {c.city}, {c.state}</p>
+                  <p><span className="b name">{c.name}</span>
+                    {!d && picks.has(c.id) && <span className="tag pick">Pick</span>}
+                    {!d && !picks.has(c.id) && lineup && <span className="tag minor">Backup</span>}
+                    {saved.length > 0 && <span className="tag ret" title={saved.map((m) => `${m.text} (until ${date(m.expires_on)})`).join("\n")}>Returning</span>}</p>
+                  <p className="m meta" title={r.reason}>{followers(c.followers)} followers · {c.city}, {c.state} · Fit {r.score}</p>
+                  {reading && <p className="verdict">{summary(reading.reading, first, reading.replyVersion, d?.deal.status === "confirmed")}</p>}
+                  {!reading && limit && (d && note && note !== "Opening offer"
+                    ? <p className="memo">Offer set to {limit.value} days of exclusivity: {first} told us “{limit.quote}”.</p>
+                    : <p className="memo">Saved: {first} accepts at most {limit.value} days of exclusivity. The offer will say {limit.value}.</p>)}
                 </div>
                 <div className="rate"><Private who="Creator only" quiet>{money(r.eligibility.floor_for_offer_cents)}</Private></div>
                 <div className="act">
@@ -146,6 +168,8 @@ export function BriefScreen() {
             );
           })}
         </ol>
+
+        <FillSpot />
 
         {spot && (() => {
           const star = creator(spot.creator_id)!, backup = creator(spot.backup_id)!;

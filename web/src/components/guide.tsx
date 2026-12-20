@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { useApp } from "../store";
+import { campaignTotals } from "../campaign";
+import { creatorStatus } from "./status";
 import type { Deal } from "../types";
 import { TERM_ROWS, termValue } from "../format";
 import { Arrow } from "./ui";
@@ -16,7 +18,7 @@ function Banner({ kind, lead, children, action }: { kind: "todo" | "role" | "don
 
 /** One line under the campaign bar telling the manager what to do now. */
 export function NextStep() {
-  const { s, creator, go, patch, current } = useApp();
+  const { s, brief, creator, go, patch, current } = useApp();
   const cid = s.creatorId;
   const c = creator(cid);
   const d = s.deals[cid]?.deal;
@@ -27,7 +29,23 @@ export function NextStep() {
       : <Banner kind="todo" lead="Next">No new campaigns yet. In the demo, post one as the brand.{btn("View as Halden Athletic", () => patch({ role: "brand" }))}</Banner>;
   }
   if (s.contacted.length === 0) {
-    return <Banner kind="todo" lead="Next">Send the offer to the best matches.{s.screen !== "brief" && btn("Go to shortlist", () => go("brief"))}</Banner>;
+    return <Banner kind="todo" lead="Next">Send the offer to the best {brief?.creators_wanted ?? ""} for the budget.{s.screen !== "brief" && btn("Go to shortlist", () => go("brief"))}</Banner>;
+  }
+  if (s.screen === "brief" && brief) {
+    const t = campaignTotals(s, brief);
+    const fresh = s.contacted.filter((id) => creatorStatus(s, id)[0] === "New reply");
+    const declined = s.contacted.filter((id) => s.deals[id]?.deal.status === "declined");
+    const name = (id: string) => creator(id)?.name.split(" ")[0];
+    const open = (id: string) => btn(`Open ${name(id)}`, () => go("reply", id));
+    if (t.agreedCount >= t.wanted) return <Banner kind="done" lead="Done ✓">All {t.wanted} spots agreed.</Banner>;
+    if (fresh.length) return <Banner kind="todo" lead="Next">{fresh.length} new {fresh.length === 1 ? "reply" : "replies"}. Click <strong>Read all</strong> below.</Banner>;
+    if (t.open > 0 && declined.length && !s.approvals.some((a) => a.kind === "fewer_creators" && a.status === "open"))
+      return <Banner kind="todo" lead="Next">{declined.map(name).join(" and ")} said no. Fill the spot: options are below the list.</Banner>;
+    const counter = s.contacted.find((id) => s.deals[id]?.deal.status === "countered");
+    if (counter) return <Banner kind="todo" lead="Next">{name(counter)} countered. Open {name(counter)} to negotiate.{open(counter)}</Banner>;
+    const confirm = s.contacted.find((id) => ["question_open", "needs_clarification", "needs_reconfirmation"].includes(s.deals[id]?.deal.status ?? ""));
+    if (confirm) return <Banner kind="todo" lead="Next">{name(confirm)} needs an answer before anything is agreed.{open(confirm)}</Banner>;
+    return <Banner kind="todo" lead="Next">Waiting for replies. {t.agreedCount} of {t.wanted} spots agreed.</Banner>;
   }
   if (!c || !d) return <Banner kind="todo" lead="Next">Pick a creator: <strong>Open</strong> on the shortlist.</Banner>;
   const first = c.name.split(" ")[0];
@@ -36,7 +54,7 @@ export function NextStep() {
 
   if (d.status === "confirmed") return <Banner kind="done" lead="Done ✓">Deal agreed with {first} on offer v{d.confirmed_version}.</Banner>;
   if (d.status === "declined") {
-    return <Banner kind="todo" lead="Next">{first} said no. Send the offer to the next best match.
+    return <Banner kind="todo" lead="Next">{first} said no. Fill the spot from the options below.
       {s.screen !== "reply" && btn("Go to replies", () => go("reply"))}</Banner>;
   }
   if (!r && !s.inbox.some((m) => m.creator_id === cid)) return <Banner kind="todo" lead="Next">Waiting for {first} to reply. Open another creator from the shortlist.</Banner>;

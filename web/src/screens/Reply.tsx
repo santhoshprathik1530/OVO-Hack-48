@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { api, ApiError } from "../api";
+import { ApiError } from "../api";
 import { useApp } from "../store";
-import type { Draft, Reading, Terms } from "../types";
+import type { Draft, Label, Reading, Terms } from "../types";
 import { TERM_ROWS, termValue, usage } from "../format";
 import { Arrow, Btn, Head, Highlight, Kicker, LabelTag, SourceTag, TrustTag } from "../components/ui";
 import { DealDone } from "../components/guide";
 import { creatorStatus } from "../components/status";
+import { FillSpot } from "../components/campaign";
 
 function replyCell(r: Reading, key: keyof Terms, format: string): string {
   if (r.label === "Yes") return "Accepted as offered";
@@ -41,7 +42,7 @@ function actionCell(r: Reading, key: keyof Terms, offer: Terms, minExcl: number 
 const ABOUT: Record<string, string> = { usage: "usage rights", deadline: "the due date", fee: "the fee", exclusivity: "exclusivity", deliverables: "the number of posts" };
 
 /** One plain sentence a first-time viewer can follow. */
-function summary(r: Reading, first: string, replyVersion: number, confirmed: boolean): string {
+export function summary(r: Reading, first: string, replyVersion: number, confirmed: boolean): string {
   let s: string;
   if (r.label === "Yes") s = r.stale ? `${first} said yes, but to an older offer (v${replyVersion}).` : confirmed ? `${first} said yes to offer v${replyVersion}.` : `${first} seems to say yes. Check it before it counts.`;
   else if (r.label === "No") s = `${first} said no.`;
@@ -54,10 +55,10 @@ function summary(r: Reading, first: string, replyVersion: number, confirmed: boo
 }
 
 export function ReplyScreen() {
-  const { s, brief, creator, current, run, patch, go, setDeal, setError, learn } = useApp();
+  const { s, brief, creator, current, run, patch, go, readReply, correct } = useApp();
   const [typed, setTyped] = useState("");
   const [failed, setFailed] = useState<{ text: string; version: number; msg: string } | null>(null);
-  const [next, setNext] = useState<{ id: string; reason: string } | null>(null);
+  const [fixing, setFixing] = useState<Label | null>(null);
   if (!brief || !s.kit) return null;
   const cid = s.creatorId;
   const c = creator(cid)!;
@@ -83,47 +84,14 @@ export function ReplyScreen() {
   async function read(text: string, version: number) {
     if (!cur) return;
     setFailed(null);
-    setNext(null);
+    setFixing(null);
     await run(`Reading ${c.name.split(" ")[0]}’s reply`, async () => {
       try {
-        const { reading } = await api.read(text, cur.terms, brief!.format, version, cur.version);
-        const d = await api.deal("reply", { deal: deal.deal, reading, reply_version: version }).catch((e) => { setError((e as Error).message); return deal; });
-        setDeal(cid, d);
-        patch((p) => ({ readings: { ...p.readings, [cid]: { reading, text, replyVersion: version } },
-                        drafts: Object.fromEntries(Object.entries(p.drafts).filter(([k]) => k !== cid)) }));
-        await learn(cid, { reading });
-        await followUp(reading);
+        await readReply(cid, text, version);
       } catch (e) {
         if (e instanceof ApiError && (e.review || e.retry)) setFailed({ text, version, msg: e.message });
         else throw e;
       }
-    });
-  }
-
-  async function followUp(reading: Reading) {
-    const t = cur!.terms;
-    let d: Draft | null = null;
-    if (reading.label === "Question") d = await api.draft("question", brief!, c, t, reading.questions);
-    else if (reading.label === "Unclear" || reading.stale) d = await api.draft("clarify", brief!, c, t);
-    else if (reading.label === "Yes") d = await api.draft("confirm", brief!, c, t, [], cur!.version);
-    if (d) patch((p) => ({ drafts: { ...p.drafts, [cid]: d! } }));
-    if (reading.label === "No") {
-      const declined = [...new Set([...s.declined, cid])];
-      patch({ declined });
-      const r = await api.shortlist(brief!, s.kit!.creators, declined, s.contacted);
-      if (r.next) setNext({ id: r.next.creator_id, reason: r.next.reason });
-    }
-  }
-
-  async function offerNext(id: string) {
-    const nc = creator(id)!;
-    await run(`Offering to ${nc.name}`, async () => {
-      const d = await api.deal("new", { brief_id: brief!.id, creator_id: id, creator_name: nc.name, terms: brief!.offer });
-      const dr = await api.draft("outreach", brief!, nc, brief!.offer);
-      setDeal(id, d);
-      patch((p) => ({ contacted: [...p.contacted, id], drafts: { ...p.drafts, [id]: dr }, creatorId: id,
-                      log: [...p.log, `${c.name} declined; offer sent to ${nc.name} (simulated).`] }));
-      setNext(null);
     });
   }
 
@@ -192,7 +160,24 @@ export function ReplyScreen() {
               <TrustTag t={r.trust} />
               <SourceTag source={r.source} />
               {r.stale && <span className="tag trust-needs_human">Old offer</span>}
+              {s.corrections.some((x) => x.creator_id === cid && x.text === saved.text && x.to === r.label) && <span className="tag fixed">Corrected by you</span>}
+              {deal.deal.status !== "confirmed" && fixing === null && <button className="link m fixlink" onClick={() => setFixing(r.label)}>Correct this</button>}
             </div>
+            {fixing !== null && (
+              <div className="fix" role="group" aria-label="Correct the reading">
+                <p className="m label-s">What did {c.name.split(" ")[0]} mean?</p>
+                <div className="seg">
+                  {(["Yes", "No", "Counteroffer", "Question", "Unclear"] as Label[]).map((l) => (
+                    <button key={l} className={fixing === l ? "on" : ""} aria-pressed={fixing === l} onClick={() => setFixing(l)}>{l === "Counteroffer" ? "Counter" : l}</button>
+                  ))}
+                </div>
+                <div className="row">
+                  <Btn kind="k" disabled={fixing === r.label} onClick={() => run("Saving your correction", async () => { await correct(cid, fixing); setFixing(null); })}>Save correction</Btn>
+                  <button className="link m" onClick={() => setFixing(null)}>Cancel</button>
+                </div>
+                <p className="hint">Your reading replaces Matchpoint’s and is logged. A yes still only counts on the current offer version.</p>
+              </div>
+            )}
             <p className="gist b">{summary(r, c.name.split(" ")[0], saved.replyVersion, deal?.deal.status === "confirmed")}</p>
             <Highlight text={saved.text} spans={r.evidence} conflicts={r.conflicts} />
             {r.trust_reasons.length > 0 && <ul className="reasons">{r.trust_reasons.map((x) => <li key={x}>{x}</li>)}</ul>}
@@ -255,9 +240,7 @@ export function ReplyScreen() {
               )}
               {r.label === "No" && (
                 <><p>{c.name.split(" ")[0]} said no. No more messages about this offer.</p>
-                  {next && (() => { const nc = creator(next.id)!; return (
-                    <div className="nextc"><p><strong>Next best match: {nc.name}.</strong></p>
-                      <Btn kind="k" onClick={() => offerNext(next.id)}>Send offer to {nc.name.split(" ")[0]} <Arrow /></Btn></div>); })()}
+                  <FillSpot />
                 </>
               )}
               {r.label === "Question" && <p>Answered from the brief. Anything the brief doesn’t cover goes to the brand.</p>}

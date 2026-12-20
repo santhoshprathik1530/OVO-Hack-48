@@ -76,3 +76,22 @@ def merge(existing: list[Memory], new: list[Memory], today: date) -> list[Memory
             continue
         keep.append(m)
     return keep
+
+
+def opening_terms(offer: Terms, min_exclusivity_days: Optional[int], memory: list[Memory], creator_id: str,
+                  first_name: str, today: date) -> tuple[Terms, Optional[str]]:
+    """Shape the opening offer with what the creator told us before, so they don't have to say it twice.
+
+    Only an unexpired stated limit counts, and only inside the brand's limits: if the creator's limit is below
+    the brand's minimum, the offer is left as it is and the note warns the manager to expect a counter.
+    """
+    lim = next((m for m in memory if m.creator_id == creator_id and m.kind == "stated_limit" and m.term == "exclusivity_days"
+                and m.value is not None and m.expires_on >= _iso(today)), None)
+    if lim is None or offer.exclusivity_days is None or lim.value >= offer.exclusivity_days:
+        return offer, None
+    said = f"“{lim.quote}”" if lim.quote else f"at most {lim.value} days"
+    if min_exclusivity_days is not None and lim.value < min_exclusivity_days:
+        return offer, (f"{first_name} told us {said} ({lim.source}). That is below the brand's {min_exclusivity_days}-day "
+                       f"minimum, so the offer keeps {offer.exclusivity_days} days: expect a counter.")
+    return (offer.model_copy(update={"exclusivity_days": lim.value}),
+            f"Exclusivity set to {lim.value} days (was {offer.exclusivity_days}): {first_name} told us {said} ({lim.source}).")

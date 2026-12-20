@@ -10,6 +10,7 @@ import { CreatorHome } from "./screens/CreatorHome";
 import { Results } from "./screens/Results";
 import { WhoSees } from "./screens/WhoSees";
 import { NextStep, RoleBanner } from "./components/guide";
+import { BudgetBar } from "./components/campaign";
 import { ManagerHome } from "./screens/ManagerHome";
 
 const VIEWS: { role: Role; me?: string; name: string; tag: string }[] = [
@@ -94,6 +95,7 @@ function CampaignBar() {
           </select>
         </label>
         <p className="b big">{brief.campaign}.</p>
+        <BudgetBar />
       </div>
       {d && c && s.screen !== "brief" && (
         <dl>

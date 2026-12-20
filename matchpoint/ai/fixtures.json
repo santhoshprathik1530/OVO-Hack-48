@@ -41,12 +41,12 @@
     },
     {
       "id": "r_priya_yes",
-      "text": "This sounds great. Yes, I'm happy to do three Reels for $3,000 with 90 days of exclusivity, delivered by January 15. Send the contract over!",
+      "text": "This sounds great. Yes, I'm happy to do three Reels for $3,000 with 60 days of exclusivity, delivered by January 15. Send the contract over!",
       "reading": {
         "label": "Yes", "also": [],
         "accepts_current_offer_unconditionally": true, "declines": false,
         "packages": [], "term_changes": [], "questions": [], "conflicting_signals": [],
-        "evidence": [{"quote": "Yes, I'm happy to do three Reels for $3,000 with 90 days of exclusivity, delivered by January 15"}]
+        "evidence": [{"quote": "Yes, I'm happy to do three Reels for $3,000 with 60 days of exclusivity, delivered by January 15"}]
       }
     },
     {

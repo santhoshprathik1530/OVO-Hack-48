@@ -1,4 +1,4 @@
-import type { AskedQuestion, Brief, BrandLimits, Creator, Deal, DealOut, Draft, Kit, Memory, Preference, Reading, Shortlist, SolveResult, Terms } from "./types";
+import type { AskedQuestion, Brief, BrandLimits, Creator, Deal, DealOut, Draft, Kit, Lineup, Memory, Preference, Reading, Shortlist, SolveResult, Terms } from "./types";
 
 export class ApiError extends Error {
   constructor(message: string, public status: number, public review = false, public retry = false) { super(message); }
@@ -21,6 +21,8 @@ export const api = {
   kit: () => call<Kit>("kit"),
   shortlist: (brief: Brief, creators: Creator[], declined: string[], contacted: string[]) =>
     call<{ shortlist: Shortlist; next: Shortlist["eligible"][number] | null }>("shortlist", { brief, creators, declined, contacted }),
+  lineup: (brief: Brief, creators: Creator[], keep: Record<string, number>, exclude: string[], wanted?: number) =>
+    call<Lineup>("lineup", { brief, creators, keep, exclude, wanted }),
   read: (text: string, offer: Terms, format: string, reply_version: number, current_version: number) =>
     call<{ reading: Reading; cached: boolean }>("read", { text, offer, format, reply_version, current_version, mode: "auto" }),
   solve: (offer: Terms, limits: BrandLimits, reading: Reading, creator_limits: { max_exclusivity_days: number | null; usage_ok: string[] },

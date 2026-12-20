@@ -77,7 +77,14 @@ export interface Deal {
 export interface DealOut { deal: Deal; label: string; who_acts: string; }
 
 export interface InboxReply { id: string; creator_id: string; text: string; offer_version: number; from_creator_view: boolean; }
-export interface Approval { id: string; creator_id: string; text: string; kind: "raise_ceiling"; amount_cents: number; status: "open" | "approved" | "declined"; }
+export interface Approval { id: string; creator_id: string; text: string; kind: "raise_ceiling" | "fewer_creators"; amount_cents: number; status: "open" | "approved" | "declined"; }
+
+export interface Pick { creator_id: string; rank: number; score: number; expected_cents: number; reason: string; flags: string[]; }
+export interface Lineup {
+  picks: Pick[]; kept: string[]; backups: Pick[]; wanted: number; budget_cents: number | null;
+  committed_cents: number; total_cents: number; groups_checked: number; feasible: boolean; explanation: string;
+}
+export interface Correction { creator_id: string; from: Label; to: Label; text: string; }
 
 export interface Memory {
   creator_id: string; kind: "stated_limit" | "agreed_deal"; term: string; value: number | null; terms: Terms | null;
@@ -106,5 +113,6 @@ export interface AppState {
   me: string;                      // which creator is signed in, in the creator view
   posted: boolean;                 // the brand has posted the campaign to OVO
   memory: Memory[];
+  corrections: Correction[];       // the manager overrode a reading ("Correct this")
   log: string[];
 }
